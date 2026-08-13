@@ -1,0 +1,34 @@
+@import 'variables';
+@import 'mixins';
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden; /* CRITICAL: no whole-page scrolling */
+  font-family: $font-mono;
+  font-size: $fs-md;
+  color: $text;
+  background: $bg-page;
+  -webkit-font-smoothing: antialiased;
+}
+
+#__next {
+  height: 100%;
+}
+
+button {
+  font-family: inherit;
+}
+
+a {
+  color: $accent;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }

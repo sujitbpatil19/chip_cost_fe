@@ -1,0 +1,145 @@
+@import 'variables';
+
+.container { display: flex; flex-direction: column; gap: $sp-6; }
+
+.loading, .empty {
+  padding: $sp-10;
+  text-align: center;
+  color: $text-muted;
+  font-size: $fs-lg;
+}
+
+.summaryLine {
+  padding: $sp-3 $sp-5;
+  background: $navy;
+  color: $white;
+  font-family: $font-mono;
+  font-size: $fs-sm;
+  letter-spacing: 0.5px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  strong { color: #E8F1F8; }
+}
+
+.tiles {
+  display: flex;
+  gap: $sp-4;
+}
+
+.tile {
+  flex: 1;
+  background: $white;
+  border: 1px solid $border;
+  padding: $sp-5;
+}
+
+.tileLabel {
+  font-size: $fs-xs;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin-bottom: $sp-2;
+}
+
+.tileValue {
+  font-family: $font-mono;
+  font-size: $fs-2xl;
+  font-weight: 700;
+  color: $navy;
+  margin-bottom: 4px;
+}
+
+.tileSub { font-size: $fs-xs; color: $text-muted; }
+
+.panel {
+  background: $white;
+  border: 1px solid $border;
+}
+
+.panelHeader {
+  background: $navy;
+  color: $white;
+  padding: 10px 16px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.panelBody { padding: $sp-5; }
+
+.breakdownTable {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: $fs-sm;
+    border-bottom: 1px dotted $border;
+  }
+
+  th {
+    background: $bg-panel;
+    font-weight: 600;
+    font-size: $fs-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: $text-muted;
+  }
+
+  tfoot td {
+    font-weight: 700;
+    color: $navy;
+    border-top: 2px solid $navy;
+    border-bottom: none;
+    padding-top: 12px;
+  }
+}
+
+.mono { font-family: $font-mono; }
+
+.barCell { width: 30%; }
+
+.bar {
+  height: 8px;
+  background: #E5E5DA;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background: linear-gradient(90deg, $accent 0%, $navy 100%);
+  transition: width 300ms ease;
+}
+
+.metricsGrid {
+  display: flex;
+  gap: $sp-4;
+}
+
+.metricCard {
+  flex: 1;
+  padding: $sp-4;
+  background: $bg-panel;
+  border-left: 3px solid $accent;
+}
+
+.metricLabel {
+  font-size: $fs-xs;
+  color: $text-muted;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metricValue {
+  font-family: $font-mono;
+  font-size: $fs-lg;
+  font-weight: 700;
+  color: $navy;
+}

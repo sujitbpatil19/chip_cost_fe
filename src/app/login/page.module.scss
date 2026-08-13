@@ -1,0 +1,92 @@
+// ============================================
+// FILE: src/app/login/page.module.scss
+// ACTION: Create new file
+// ============================================
+
+@import 'variables';
+@import 'mixins';
+
+.wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $bg-page;
+  padding: $sp-6;
+}
+
+.card {
+  background: $white;
+  border: 1px solid $border;
+  box-shadow: $shadow-md;
+  padding: $sp-8;
+  width: 100%;
+  max-width: 420px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: $sp-6;
+}
+
+.logo {
+  font-family: $font-mono;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: $sp-2;
+}
+.logoMain { color: $navy; }
+.logoBadge {
+  background: $navy;
+  color: $white;
+  padding: 2px 8px;
+  margin-left: 2px;
+}
+
+.subtitle {
+  color: $text-muted;
+  font-size: $fs-sm;
+}
+
+.form { display: flex; flex-direction: column; gap: $sp-4; }
+
+.field { display: flex; flex-direction: column; }
+
+.label {
+  font-size: $fs-sm;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.input { @include input-field; }
+
+.error {
+  padding: $sp-3;
+  background: rgba(176, 58, 46, 0.08);
+  border-left: 3px solid $danger;
+  color: $danger;
+  font-size: $fs-sm;
+}
+
+.btnPrimary {
+  @include btn-primary;
+  padding: 12px;
+  font-size: $fs-md;
+}
+
+.switchMode {
+  text-align: center;
+  font-size: $fs-sm;
+  color: $text-muted;
+
+  button {
+    background: none;
+    border: none;
+    color: $navy;
+    font-family: $font-mono;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}

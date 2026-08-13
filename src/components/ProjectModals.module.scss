@@ -1,0 +1,106 @@
+@import 'variables';
+@import 'mixins';
+
+.section {
+  margin-bottom: $sp-6;
+}
+
+.sectionTitle {
+  @include section-title;
+  font-size: $fs-md;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dotted $border;
+  font-size: $fs-sm;
+}
+.row:last-child { border-bottom: none; }
+
+.rowLabel { color: $text-muted; }
+.rowValue { font-weight: 600; font-family: $font-mono; }
+
+.formGroup {
+  margin-bottom: $sp-4;
+}
+
+.label {
+  display: block;
+  font-size: $fs-sm;
+  font-weight: 600;
+  color: $text;
+  margin-bottom: 6px;
+}
+
+.input {
+  @include input-field;
+}
+
+.textarea {
+  @include input-field;
+  resize: vertical;
+  min-height: 80px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $sp-3;
+  padding-top: $sp-4;
+  border-top: 1px solid $border;
+  margin-top: $sp-4;
+}
+
+.btnPrimary { @include btn-primary; }
+.btnSecondary { @include btn-secondary; }
+
+.settingsGrid {
+  display: flex;
+  gap: $sp-3;
+  margin-bottom: $sp-6;
+}
+
+.settingsCard {
+  flex: 1;
+  background: $bg-panel;
+  border: 1px solid $border;
+  padding: $sp-5;
+  cursor: pointer;
+  text-align: center;
+  transition: all 150ms;
+  font-family: $font-mono;
+
+  &:hover {
+    background: $white;
+    border-color: $accent;
+    box-shadow: $shadow-md;
+  }
+}
+
+.settingsIcon { font-size: 32px; margin-bottom: $sp-2; }
+.settingsTitle {
+  font-size: $fs-md;
+  font-weight: 700;
+  color: $navy;
+  text-decoration: underline;
+  margin-bottom: 4px;
+}
+.settingsSub {
+  font-size: $fs-xs;
+  color: $text-muted;
+  line-height: 1.4;
+}
+
+.prefRow {
+  padding: $sp-2 0;
+  font-size: $fs-sm;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+}

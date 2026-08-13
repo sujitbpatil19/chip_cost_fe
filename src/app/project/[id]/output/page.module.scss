@@ -1,0 +1,97 @@
+@import 'variables';
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;   /* internal scroll only */
+  min-height: 0;
+}
+
+.tabBar {
+  display: flex;
+  align-items: center;
+  background: $bg-panel;
+  border-bottom: 2px solid $navy;
+  padding: 0 $sp-4;
+  flex-shrink: 0;
+}
+
+.tab {
+  padding: $sp-3 $sp-5;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 600;
+  color: $text-muted;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.5px;
+  transition: all 150ms;
+
+  &:hover {
+    color: $navy;
+    background: rgba(255, 255, 255, 0.5);
+  }
+}
+
+.tabActive {
+  color: $navy;
+  border-bottom-color: $navy;
+  background: $white;
+}
+
+.tabHighlight {
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $success;
+    margin-left: 6px;
+  }
+}
+
+.tabHighlight.tabActive {
+  color: $success;
+  border-bottom-color: $success;
+}
+
+.tabIcon { font-size: 16px; }
+
+.tabActions {
+  margin-left: auto;
+  display: flex;
+  gap: $sp-3;
+}
+
+.backBtn {
+  padding: 6px 14px;
+  font-family: $font-mono;
+  font-size: $fs-sm;
+  background: transparent;
+  border: 1px solid $border;
+  color: $navy;
+  cursor: pointer;
+
+  &:hover { background: $white; }
+}
+
+/* Content area — this is what scrolls, not the whole page */
+.tabContent {
+  flex: 1;
+  overflow-y: auto;
+  padding: $sp-6;
+  background: $bg-page;
+  min-height: 0;
+
+  &::-webkit-scrollbar { width: 10px; }
+  &::-webkit-scrollbar-track { background: $bg-panel; }
+  &::-webkit-scrollbar-thumb { background: $border; border-radius: 4px; }
+  &::-webkit-scrollbar-thumb:hover { background: $text-muted; }
+}

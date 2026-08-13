@@ -1,0 +1,77 @@
+@import 'variables';
+
+@mixin card {
+  background: $white;
+  border: 1px solid $border;
+  box-shadow: $shadow-sm;
+}
+
+@mixin btn-primary {
+  background: $navy;
+  color: $white;
+  border: none;
+  padding: 10px 20px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 150ms;
+
+  &:hover { background: $navy-dark; }
+  &:disabled { background: #B0B0A8; cursor: not-allowed; }
+}
+
+@mixin btn-secondary {
+  background: $white;
+  color: $navy;
+  border: 1px solid $border;
+  padding: 10px 20px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms;
+
+  &:hover { background: $bg-panel; }
+}
+
+@mixin input-field {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid $border;
+  background: $white;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  color: $text;
+
+  &:focus {
+    outline: none;
+    border-color: $accent;
+    box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+  }
+}
+
+@mixin panel-header {
+  background: $navy;
+  color: $white;
+  padding: 10px 16px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin section-title {
+  font-family: $font-mono;
+  font-size: $fs-lg;
+  font-weight: 700;
+  color: $navy;
+  border-bottom: 2px solid $navy;
+  padding-bottom: 6px;
+  margin-bottom: $sp-4;
+  letter-spacing: 0.5px;
+}

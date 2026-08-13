@@ -1,0 +1,77 @@
+@import 'variables';
+
+.container { display: flex; flex-direction: column; gap: $sp-6; }
+
+.empty {
+  padding: $sp-10;
+  text-align: center;
+  color: $text-muted;
+}
+
+.panel {
+  background: $white;
+  border: 1px solid $border;
+}
+
+.panelHeader {
+  background: $navy;
+  color: $white;
+  padding: 10px 16px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.panelBody { padding: $sp-5; }
+
+.chartWrap {
+  width: 100%;
+}
+
+.chartCaption {
+  margin-top: $sp-4;
+  padding: $sp-3;
+  background: $bg-panel;
+  border-left: 3px solid $accent;
+  font-size: $fs-sm;
+  color: $text-muted;
+  font-style: italic;
+}
+
+.pieRow {
+  display: flex;
+  gap: $sp-6;
+  align-items: center;
+}
+
+.pieWrap {
+  flex: 1;
+  min-width: 300px;
+}
+
+.legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dotted $border;
+  font-size: $fs-sm;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legendLabel { flex: 1; }
+.legendValue { font-family: $font-mono; font-weight: 700; color: $navy; }

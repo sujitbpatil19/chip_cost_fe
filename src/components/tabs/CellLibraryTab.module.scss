@@ -1,0 +1,334 @@
+@import 'variables';
+
+.container { display: flex; flex-direction: column; gap: $sp-6; }
+
+.empty {
+  padding: $sp-10;
+  text-align: center;
+  color: $text-muted;
+}
+
+/* Hero */
+.hero {
+  background: $white;
+  border: 1px solid $border;
+  padding: $sp-8 $sp-6;
+  text-align: center;
+}
+
+.heroBadge {
+  display: inline-block;
+  background: $success;
+  color: $white;
+  padding: 4px 12px;
+  font-size: $fs-xs;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: $sp-3;
+}
+
+.heroTitle {
+  font-family: $font-mono;
+  font-size: 28px;
+  font-weight: 700;
+  color: $navy;
+  margin-bottom: 10px;
+  letter-spacing: -0.5px;
+}
+
+.heroSub {
+  color: $text-muted;
+  font-size: $fs-md;
+  max-width: 720px;
+  margin: 0 auto $sp-4;
+  line-height: 1.5;
+}
+
+.heroProject {
+  padding-top: $sp-4;
+  border-top: 1px solid $border;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  strong { color: $navy; }
+}
+
+/* Comparison */
+.comparison {
+  display: flex;
+  gap: $sp-4;
+  align-items: stretch;
+}
+
+.arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $success;
+  font-size: 32px;
+  flex: 0 0 40px;
+}
+
+.card {
+  flex: 1;
+  background: $white;
+  border: 2px solid $border;
+  padding: $sp-6;
+  position: relative;
+}
+
+.cardWin {
+  border-color: $success;
+  background: linear-gradient(180deg, $white 0%, #F0F9F3 100%);
+  box-shadow: 0 4px 12px rgba(45, 134, 89, 0.15);
+}
+
+.cardLabel {
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  color: $white;
+  padding: 4px 12px;
+  font-size: $fs-xs;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.baseline { background: $text-muted; }
+.optimized { background: $success; }
+
+.cardTitle {
+  font-family: $font-mono;
+  font-size: $fs-lg;
+  color: $navy;
+  margin-bottom: $sp-4;
+  padding-bottom: $sp-3;
+  border-bottom: 2px solid $border;
+}
+
+.cardTitleWin {
+  color: $success;
+  border-color: $success;
+}
+
+.metricRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dotted $border;
+  font-size: $fs-sm;
+}
+
+.metricRow:last-child { border-bottom: none; }
+.metricRow.total {
+  margin-top: $sp-2;
+  padding-top: $sp-3;
+  border-top: 2px solid $text-muted;
+  border-bottom: none;
+  font-size: $fs-md;
+}
+
+.cardWin .metricRow.total { border-color: $success; }
+
+.mLabel { color: $text-muted; }
+.mValue {
+  font-family: $font-mono;
+  font-weight: 700;
+  color: $text;
+}
+.mValueWin { color: $success; }
+
+/* Mega savings */
+.savingsMega {
+  background: linear-gradient(135deg, $success 0%, #1e6b45 100%);
+  color: $white;
+  text-align: center;
+  padding: $sp-8 $sp-6;
+  box-shadow: 0 8px 20px rgba(45, 134, 89, 0.25);
+}
+
+.savingsTop {
+  font-size: $fs-sm;
+  letter-spacing: 2px;
+  opacity: 0.85;
+  margin-bottom: $sp-3;
+  font-weight: 600;
+}
+
+.savingsNumber {
+  font-family: $font-mono;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 10px;
+  letter-spacing: -2px;
+}
+
+.savingsContext {
+  font-size: $fs-md;
+  opacity: 0.95;
+  margin-bottom: $sp-5;
+}
+
+.savingsDetail {
+  display: flex;
+  gap: $sp-4;
+  justify-content: center;
+  padding-top: $sp-4;
+  border-top: 1px solid rgba(255,255,255,0.25);
+  font-family: $font-mono;
+}
+
+.sdItem {
+  text-align: center;
+  flex: 1;
+  max-width: 140px;
+}
+
+.sdNum { font-size: $fs-xl; font-weight: 700; }
+.sdLabel { font-size: $fs-xs; opacity: 0.85; letter-spacing: 1px; margin-top: 4px; }
+
+/* Slider */
+.sliderCard {
+  background: $white;
+  border: 1px solid $border;
+  padding: $sp-5 $sp-6;
+}
+
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $sp-4;
+}
+
+.sliderTitle {
+  font-family: $font-mono;
+  font-size: $fs-lg;
+  font-weight: 700;
+  color: $navy;
+}
+
+.sliderSub { font-size: $fs-xs; color: $text-muted; margin-top: 2px; }
+
+.sliderValue {
+  font-family: $font-mono;
+  font-size: $fs-xl;
+  font-weight: 700;
+  color: $success;
+}
+
+.slider {
+  width: 100%;
+  height: 8px;
+  cursor: pointer;
+  accent-color: $success;
+}
+
+.sliderLabels {
+  display: flex;
+  justify-content: space-between;
+  font-family: $font-mono;
+  font-size: $fs-xs;
+  color: $text-muted;
+  margin-top: 4px;
+}
+
+.sliderNote {
+  margin-top: $sp-3;
+  font-size: $fs-sm;
+  color: $text-muted;
+  font-style: italic;
+}
+
+/* Panels */
+.panel {
+  background: $white;
+  border: 1px solid $border;
+}
+
+.panelHeader {
+  background: $navy;
+  color: $white;
+  padding: 10px 16px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.panelBody { padding: $sp-5; }
+
+/* Steps */
+.step {
+  display: flex;
+  gap: $sp-4;
+  padding: $sp-3 0;
+  border-bottom: 1px dotted $border;
+}
+
+.step:last-child { border-bottom: none; }
+
+.stepNum {
+  background: $navy;
+  color: $white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-mono;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.stepContent { font-size: $fs-sm; line-height: 1.5; }
+.stepTitle { font-weight: 700; color: $navy; margin-bottom: 2px; }
+.stepDesc { color: $text-muted; }
+
+/* CTA */
+.cta {
+  background: $navy;
+  color: $white;
+  padding: $sp-6;
+  display: flex;
+  align-items: center;
+  gap: $sp-5;
+}
+
+.ctaText { flex: 1; }
+.ctaHeadline {
+  font-family: $font-mono;
+  font-size: $fs-xl;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.ctaSub { font-size: $fs-sm; opacity: 0.85; }
+
+.ctaActions { display: flex; gap: $sp-3; }
+
+.ctaBtnPrimary {
+  padding: 12px 24px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  background: $success;
+  color: $white;
+
+  &:hover { background: #1e6b45; }
+}
+
+.ctaBtnGhost {
+  padding: 12px 24px;
+  font-family: $font-mono;
+  font-size: $fs-md;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.4);
+  color: $white;
+
+  &:hover { background: rgba(255,255,255,0.1); }
+}

@@ -1,0 +1,87 @@
+@import 'variables';
+@import 'mixins';
+
+.wrapper {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $sp-8;
+  background: linear-gradient(180deg, $bg-page 0%, #DDDDD5 100%);
+}
+
+.card {
+  background: $white;
+  border: 1px solid $border;
+  box-shadow: $shadow-md;
+  width: 100%;
+  max-width: 640px;
+  padding: $sp-8;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: $sp-8;
+  padding-bottom: $sp-6;
+  border-bottom: 1px solid $border;
+}
+
+.headerIcon { font-size: 40px; margin-bottom: $sp-3; }
+
+.title {
+  font-family: $font-mono;
+  font-size: $fs-2xl;
+  font-weight: 700;
+  color: $navy;
+  margin-bottom: $sp-2;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  color: $text-muted;
+  font-size: $fs-md;
+}
+
+.form { display: flex; flex-direction: column; gap: $sp-5; }
+
+.field { display: flex; flex-direction: column; }
+
+.label {
+  font-size: $fs-sm;
+  font-weight: 600;
+  color: $text;
+  margin-bottom: 6px;
+}
+
+.required { color: $danger; }
+.optional { color: $text-muted; font-weight: 400; font-size: $fs-xs; }
+
+.input { @include input-field; }
+.textarea { @include input-field; resize: vertical; }
+
+.hint {
+  font-size: $fs-xs;
+  color: $text-muted;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.error {
+  padding: $sp-3;
+  background: rgba(176, 58, 46, 0.08);
+  border-left: 3px solid $danger;
+  color: $danger;
+  font-size: $fs-sm;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $sp-3;
+  padding-top: $sp-4;
+  border-top: 1px solid $border;
+}
+
+.btnPrimary { @include btn-primary; padding: 12px 28px; }
+.btnSecondary { @include btn-secondary; padding: 12px 20px; }
