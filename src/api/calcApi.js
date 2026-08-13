@@ -29,14 +29,24 @@ export const calcApi = {
   },
 
   /**
-   * Cell Library Impact — strategic comparison.
-   * POST /api/calc/cell-library-impact
-   * body: { areaMm2, node, volume, aiAreaFactor }
-   * returns: { impact: {...}, compound: [...] }
+   * Titan Tecton Impact — Conventional vs Titan Tecton engineering-effort comparison.
+   * POST /api/calc/titan-impact
+   * body: {
+   *   node, areaMm2, activities, edaConventional, edaTitan, ipLicense,
+   *   titanReplacesIp, ipLicenseReplacementValue, titanToolCost, contingencyPct,
+   *   loadedSalaryPerYear
+   * }
+   * returns: { manufacturing, activities, totals, nre, savings }
    */
-  async cellLibraryImpact({ areaMm2, node, volume, aiAreaFactor }) {
-    const res = await apiClient.post('/calc/cell-library-impact', {
-      areaMm2, node, volume, aiAreaFactor
+  async titanImpact({
+    node, areaMm2, activities, edaConventional, edaTitan,
+    ipLicense, titanReplacesIp, ipLicenseReplacementValue, titanToolCost, contingencyPct,
+    loadedSalaryPerYear
+  }) {
+    const res = await apiClient.post('/calc/titan-impact', {
+      node, areaMm2, activities, edaConventional, edaTitan,
+      ipLicense, titanReplacesIp, ipLicenseReplacementValue, titanToolCost, contingencyPct,
+      loadedSalaryPerYear
     });
     return res.data;
   },

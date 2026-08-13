@@ -15,11 +15,11 @@ export const calculateResults = createAsyncThunk(
   }
 );
 
-export const calculateCellLibraryImpact = createAsyncThunk(
-  'results/cellLibraryImpact',
+export const calculateTitanImpact = createAsyncThunk(
+  'results/titanImpact',
   async (payload, { rejectWithValue }) => {
     try {
-      const data = await calcApi.cellLibraryImpact(payload);
+      const data = await calcApi.titanImpact(payload);
       return data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.error || err.message);
@@ -31,7 +31,7 @@ export const calculateCellLibraryImpact = createAsyncThunk(
 
 const initialState = {
   outputs: null,
-  cellLibraryImpact: null,
+  titanImpact: null,
   loading: false,
   error: null
 };
@@ -42,7 +42,7 @@ const resultsSlice = createSlice({
   reducers: {
     clearResults(state) {
       state.outputs = null;
-      state.cellLibraryImpact = null;
+      state.titanImpact = null;
     }
   },
   extraReducers: (builder) => {
@@ -59,8 +59,8 @@ const resultsSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(calculateCellLibraryImpact.fulfilled, (state, action) => {
-        state.cellLibraryImpact = action.payload;
+      .addCase(calculateTitanImpact.fulfilled, (state, action) => {
+        state.titanImpact = action.payload;
       });
   }
 });

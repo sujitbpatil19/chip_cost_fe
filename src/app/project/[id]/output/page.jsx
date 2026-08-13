@@ -9,7 +9,7 @@ import { calculateResults } from '@/store/resultsSlice';
 import AppShell from '@/components/AppShell';
 import ResultsTab from '@/components/tabs/ResultsTab';
 import CostChartsTab from '@/components/tabs/CostChartsTab';
-import CellLibraryTab from '@/components/tabs/CellLibraryTab';
+import TitanImpactTab from '@/components/tabs/TitanImpactTab';
 import styles from './page.module.scss';
 
 export default function OutputPage() {
@@ -37,7 +37,7 @@ export default function OutputPage() {
   const tabs = [
     { id: 'results', label: 'Results', icon: '📊' },
     { id: 'costCharts', label: 'Cost Charts', icon: '📈' },
-    { id: 'cellLibrary', label: 'Cell Library Impact', icon: '🎯', highlight: true }
+    { id: 'titanImpact', label: 'Titan Tecton Impact', icon: '🎯', highlight: true }
   ];
 
   return (
@@ -71,7 +71,7 @@ export default function OutputPage() {
         <div className={styles.tabContent}>
           {activeTab === 'results' && <ResultsTab />}
           {activeTab === 'costCharts' && <CostChartsTab />}
-          {activeTab === 'cellLibrary' && <CellLibraryTab />}
+          {activeTab === 'titanImpact' && <TitanImpactTab />}
         </div>
 
       </div>

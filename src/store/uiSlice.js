@@ -5,7 +5,7 @@ const initialState = {
   settingsModalOpen: false,
   editProjectModalOpen: false,
   viewProjectModalOpen: false,
-  activeTab: 'results' // 'results' | 'costCharts' | 'cellLibrary'
+  activeTab: 'results' // 'results' | 'costCharts' | 'titanImpact'
 };
 
 const uiSlice = createSlice({

@@ -53,6 +53,53 @@ export const updateProjectMeta = createAsyncThunk(
 
 // ===== Initial state =====
 
+const DEFAULT_ACTIVITIES = [
+  {
+    key: 'architecture',
+    label: 'Architecture',
+    category: 'design',
+    conventional: { team: 5, duration: 3, unit: 'months' },
+    titan: { team: 5, duration: 3, unit: 'months' }
+  },
+  {
+    key: 'rtlDesign',
+    label: 'RTL Design',
+    category: 'design',
+    conventional: { team: 15, duration: 8, unit: 'months' },
+    titan: { team: 15, duration: 8, unit: 'months' }
+  },
+  {
+    key: 'layoutGeneration',
+    label: 'Layout Generation (LVS/DRC-clean)',
+    category: 'verification',
+    type: 'throughput',
+    // Titan Tecton benchmark: a 100-cell library generates 500,000 LVS/DRC-clean
+    // layouts in 6 hours. Conventional throughput/engineer is an industry-standard
+    // placeholder (semi-manual layout with DRC/LVS closure) — edit as real data comes in.
+    cellsInLibrary: 100,
+    totalLayouts: 500000,
+    titanLayoutsGenerated: 500000,
+    titanHoursTaken: 6,
+    titanTeamSize: 2,
+    conventionalThroughputPerEngineerPerDay: 10,
+    conventionalTeamSize: 40
+  },
+  {
+    key: 'integration',
+    label: 'Integration',
+    category: 'integration',
+    conventional: { team: 4, duration: 4, unit: 'months' },
+    titan: { team: 4, duration: 4, unit: 'months' }
+  },
+  {
+    key: 'otherEngineering',
+    label: 'Other Engineering',
+    category: 'design',
+    conventional: { team: 4, duration: 4, unit: 'months' },
+    titan: { team: 4, duration: 4, unit: 'months' }
+  }
+];
+
 const defaultInputs = {
   node: '5nm',
   areaMm2: 400,
@@ -63,7 +110,17 @@ const defaultInputs = {
   designMonths: 24,
   packageType: 'cowos',
   sellingPrice: 500,
-  aiAreaFactor: 0.88
+  titan: {
+    activities: DEFAULT_ACTIVITIES,
+    edaConventional: { seats: 24, months: 24, annualPerSeat: 200000 },
+    edaTitan: { seats: 2, months: 2, annualPerSeat: 200000 },
+    ipLicense: 500000,
+    titanReplacesIp: false,
+    ipLicenseReplacementValue: 0,
+    titanToolCost: 500000,
+    contingencyPct: 0.15,
+    loadedSalaryPerYear: 375000
+  }
 };
 
 const initialState = {
@@ -91,6 +148,25 @@ const projectSlice = createSlice({
     setInputField(state, action) {
       const { key, value } = action.payload;
       state.inputs[key] = value;
+    },
+    setTitanField(state, action) {
+      const { field, value } = action.payload;
+      state.inputs.titan[field] = value;
+    },
+    setTitanEdaField(state, action) {
+      const { side, field, value } = action.payload; // side: 'edaConventional' | 'edaTitan'
+      state.inputs.titan[side][field] = value;
+    },
+    setTitanActivityField(state, action) {
+      const { key, side, field, value } = action.payload; // side: 'conventional' | 'titan'
+      const activity = state.inputs.titan.activities.find(a => a.key === key);
+      if (activity) activity[side][field] = value;
+    },
+    setTitanThroughputField(state, action) {
+      // For throughput-type activities: flat fields like totalLayouts, titanHoursTaken, etc.
+      const { key, field, value } = action.payload;
+      const activity = state.inputs.titan.activities.find(a => a.key === key);
+      if (activity) activity[field] = value;
     },
     resetProject(state) {
       state.current = null;
@@ -136,5 +212,8 @@ const projectSlice = createSlice({
   }
 });
 
-export const { setMetaField, setInputField, resetProject, clearError } = projectSlice.actions;
+export const {
+  setMetaField, setInputField, resetProject, clearError,
+  setTitanField, setTitanEdaField, setTitanActivityField, setTitanThroughputField
+} = projectSlice.actions;
 export default projectSlice.reducer;

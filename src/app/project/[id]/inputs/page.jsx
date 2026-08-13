@@ -189,26 +189,6 @@ export default function InputsPage() {
                   />
                 </div>
               </div>
-
-              <div className={styles.section}>
-                <div className={styles.sectionTitle}>Cell Library</div>
-
-                <div className={styles.field}>
-                  <label className={styles.label}>AI Area Factor (0.85 – 0.95)</label>
-                  <input
-                    className={styles.input}
-                    type="number"
-                    step="0.01"
-                    min="0.7"
-                    max="1.0"
-                    value={inputs.aiAreaFactor}
-                    onChange={(e) => update('aiAreaFactor', Number(e.target.value))}
-                  />
-                  <div className={styles.hint}>
-                    How much smaller AI-optimized cells are vs baseline. 0.88 = 12% smaller.
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 

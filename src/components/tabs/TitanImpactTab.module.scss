@@ -52,90 +52,135 @@
   strong { color: $navy; }
 }
 
-/* Comparison */
-.comparison {
-  display: flex;
-  gap: $sp-4;
-  align-items: stretch;
-}
-
-.arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: $success;
-  font-size: 32px;
-  flex: 0 0 40px;
-}
-
-.card {
-  flex: 1;
+/* Panels (shared shell) */
+.panel {
   background: $white;
-  border: 2px solid $border;
-  padding: $sp-6;
-  position: relative;
+  border: 1px solid $border;
 }
 
-.cardWin {
-  border-color: $success;
-  background: linear-gradient(180deg, $white 0%, #F0F9F3 100%);
-  box-shadow: 0 4px 12px rgba(45, 134, 89, 0.15);
-}
-
-.cardLabel {
-  position: absolute;
-  top: -12px;
-  left: 20px;
+.panelHeader {
+  background: $navy;
   color: $white;
-  padding: 4px 12px;
-  font-size: $fs-xs;
-  letter-spacing: 1px;
-  font-weight: 700;
-}
-
-.baseline { background: $text-muted; }
-.optimized { background: $success; }
-
-.cardTitle {
+  padding: 10px 16px;
   font-family: $font-mono;
-  font-size: $fs-lg;
-  color: $navy;
-  margin-bottom: $sp-4;
-  padding-bottom: $sp-3;
-  border-bottom: 2px solid $border;
+  font-size: $fs-md;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
-.cardTitleWin {
-  color: $success;
-  border-color: $success;
+.panelBody { padding: $sp-5; }
+
+/* Activity table */
+.tableWrap { overflow-x: auto; }
+
+.activityTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $fs-sm;
+  min-width: 720px;
+
+  th, td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid $border;
+  }
+
+  th {
+    font-family: $font-mono;
+    font-size: $fs-xs;
+    letter-spacing: 0.5px;
+    color: $text-muted;
+    text-transform: uppercase;
+  }
+
+  td:first-child, th:first-child { text-align: left; }
 }
 
-.metricRow {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px dotted $border;
+.groupHeadConv { color: $text-muted; }
+.groupHeadTitan { color: $success; }
+
+.activityLabel { font-weight: 600; color: $navy; }
+.activityNote { display: block; font-size: 11px; color: $text-muted; font-weight: 400; margin-top: 2px; }
+
+.smallInput {
+  width: 56px;
+  padding: 4px 6px;
+  font-family: $font-mono;
+  font-size: $fs-sm;
+  border: 1px solid $border;
+  text-align: center;
+}
+
+.unitSelect {
+  padding: 4px 4px;
+  font-family: $font-mono;
+  font-size: $fs-xs;
+  border: 1px solid $border;
+}
+
+.speedupBadge {
+  display: inline-block;
+  background: $success;
+  color: $white;
+  font-family: $font-mono;
+  font-weight: 700;
+  padding: 2px 10px;
   font-size: $fs-sm;
 }
 
-.metricRow:last-child { border-bottom: none; }
-.metricRow.total {
-  margin-top: $sp-2;
-  padding-top: $sp-3;
-  border-top: 2px solid $text-muted;
-  border-bottom: none;
-  font-size: $fs-md;
-}
-
-.cardWin .metricRow.total { border-color: $success; }
-
-.mLabel { color: $text-muted; }
-.mValue {
+.speedupBadgeFlat {
+  display: inline-block;
+  background: $bg-panel;
+  color: $text-muted;
   font-family: $font-mono;
-  font-weight: 700;
-  color: $text;
+  font-weight: 600;
+  padding: 2px 10px;
+  font-size: $fs-sm;
+  border: 1px solid $border;
 }
-.mValueWin { color: $success; }
+
+.mono { font-family: $font-mono; }
+.win { color: $success; font-weight: 700; }
+
+/* Impact summary table */
+.summaryTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $fs-sm;
+
+  th, td {
+    padding: 10px 12px;
+    text-align: right;
+    border-bottom: 1px dotted $border;
+  }
+
+  th { font-family: $font-mono; font-size: $fs-xs; color: $text-muted; text-transform: uppercase; }
+  td:first-child, th:first-child { text-align: left; font-weight: 600; color: $navy; }
+}
+
+/* Manufacturing parameters (frozen, both sides identical) */
+.mfgNote {
+  font-size: $fs-sm;
+  color: $text-muted;
+  font-style: italic;
+  margin-bottom: $sp-4;
+}
+
+.mfgGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: $sp-4;
+}
+
+.mfgCard {
+  border: 1px solid $border;
+  padding: $sp-4;
+  text-align: center;
+}
+
+.mfgLabel { font-size: $fs-xs; color: $text-muted; letter-spacing: 0.5px; text-transform: uppercase; }
+.mfgValue { font-family: $font-mono; font-size: $fs-lg; font-weight: 700; color: $navy; margin-top: 4px; }
+.mfgSame { font-size: 11px; color: $success; margin-top: 2px; }
 
 /* Mega savings */
 .savingsMega {
@@ -156,7 +201,7 @@
 
 .savingsNumber {
   font-family: $font-mono;
-  font-size: 72px;
+  font-size: 64px;
   font-weight: 700;
   line-height: 1;
   margin-bottom: 10px;
@@ -171,6 +216,7 @@
 
 .savingsDetail {
   display: flex;
+  flex-wrap: wrap;
   gap: $sp-4;
   justify-content: center;
   padding-top: $sp-4;
@@ -181,82 +227,61 @@
 .sdItem {
   text-align: center;
   flex: 1;
-  max-width: 140px;
+  min-width: 120px;
+  max-width: 160px;
 }
 
 .sdNum { font-size: $fs-xl; font-weight: 700; }
+.sdNumNeg { color: #ffd9d9; }
 .sdLabel { font-size: $fs-xs; opacity: 0.85; letter-spacing: 1px; margin-top: 4px; }
 
-/* Slider */
-.sliderCard {
-  background: $white;
-  border: 1px solid $border;
-  padding: $sp-5 $sp-6;
+/* Assumptions */
+.assumptionsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: $sp-4;
 }
 
-.sliderHeader {
+.assumptionCard {
+  border: 1px solid $border;
+  padding: $sp-4;
+}
+
+.assumptionTitle {
+  font-family: $font-mono;
+  font-weight: 700;
+  color: $navy;
+  margin-bottom: $sp-3;
+  font-size: $fs-sm;
+}
+
+.assumptionField {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: $sp-4;
+  padding: 4px 0;
+  font-size: $fs-sm;
 }
 
-.sliderTitle {
+.assumptionField label { color: $text-muted; }
+
+.assumptionInput {
+  width: 90px;
+  padding: 4px 6px;
   font-family: $font-mono;
-  font-size: $fs-lg;
-  font-weight: 700;
-  color: $navy;
+  font-size: $fs-sm;
+  border: 1px solid $border;
+  text-align: right;
 }
 
-.sliderSub { font-size: $fs-xs; color: $text-muted; margin-top: 2px; }
-
-.sliderValue {
-  font-family: $font-mono;
-  font-size: $fs-xl;
-  font-weight: 700;
-  color: $success;
-}
-
-.slider {
-  width: 100%;
-  height: 8px;
-  cursor: pointer;
-  accent-color: $success;
-}
-
-.sliderLabels {
+.checkboxRow {
   display: flex;
-  justify-content: space-between;
-  font-family: $font-mono;
-  font-size: $fs-xs;
-  color: $text-muted;
-  margin-top: 4px;
-}
-
-.sliderNote {
-  margin-top: $sp-3;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
   font-size: $fs-sm;
   color: $text-muted;
-  font-style: italic;
 }
-
-/* Panels */
-.panel {
-  background: $white;
-  border: 1px solid $border;
-}
-
-.panelHeader {
-  background: $navy;
-  color: $white;
-  padding: 10px 16px;
-  font-family: $font-mono;
-  font-size: $fs-md;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
-
-.panelBody { padding: $sp-5; }
 
 /* Steps */
 .step {
