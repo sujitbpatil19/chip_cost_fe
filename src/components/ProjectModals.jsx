@@ -35,11 +35,10 @@ export function ViewProjectModal() {
         <Row label="Die Area (mm²)" value={inputs.areaMm2} />
         <Row label="Chip Category" value={inputs.category} />
         <Row label="Production Volume" value={inputs.volume?.toLocaleString()} />
-        <Row label="Team Size" value={inputs.teamSize} />
-        <Row label="Region" value={inputs.region} />
-        <Row label="Design Months" value={inputs.designMonths} />
         <Row label="Package Type" value={inputs.packageType} />
         <Row label="Selling Price ($)" value={inputs.sellingPrice} />
+        <Row label="Cell Library" value={inputs.cellLibraryMode === 'optimized' ? 'Titan Tecton (Optimized)' : 'Conventional (Manual)'} />
+        <Row label="Loaded $/engineer/yr" value={inputs.titanTecton?.loadedSalaryPerYear?.toLocaleString()} />
       </div>
 
       <div className={styles.actions}>

@@ -3,7 +3,7 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { setInputField } from '@/store/projectSlice';
+import { setInputField, setNestedInputField } from '@/store/projectSlice';
 import { calculateCellLibraryImpact } from '@/store/resultsSlice';
 import { formatMoney, formatCount } from '@/lib/format';
 import styles from './CellLibraryTab.module.scss';
@@ -16,11 +16,7 @@ export default function CellLibraryTab() {
   // Recompute whenever any input that feeds the calc changes
   useEffect(() => {
     dispatch(calculateCellLibraryImpact(inputs));
-  }, [
-    inputs.node, inputs.areaMm2, inputs.category, inputs.volume, inputs.teamSize,
-    inputs.region, inputs.designMonths, inputs.packageType, inputs.sellingPrice,
-    inputs.cellLibraryMode, dispatch
-  ]);
+  }, [inputs, dispatch]);
 
   if (!cellImpact) {
     return <div className={styles.empty}>Computing impact...</div>;
@@ -29,13 +25,14 @@ export default function CellLibraryTab() {
   const { impact, compound } = cellImpact;
   const m = impact.manufacturing;
   const isOptimized = impact.mode === 'optimized';
+  const tt = inputs.titanTecton;
+  const lg = tt.layoutGeneration;
 
   const compoundData = (compound || []).map(pt => ({
     volume: pt.volume,
     label: pt.volume >= 1e6 ? `${pt.volume / 1e6}M` : `${pt.volume / 1e3}K`,
-    'Standard (Manual)': pt.totalBillStandard,
-    'Titan Tecton (Optimized)': pt.totalBillOptimized,
-    savingsPct: pt.savingsPct
+    'Conventional': pt.totalBillConventional,
+    'Titan Tecton': pt.totalBillTitan
   }));
 
   function selectMode(mode) {
@@ -51,10 +48,9 @@ export default function CellLibraryTab() {
         <h2 className={styles.heroTitle}>Titan Tecton = Design &amp; Verification Savings</h2>
         <p className={styles.heroSub}>
           Titan Tecton, our cell library product, generates layouts that are already LVS/DRC-clean —
-          replacing manual design AND verification effort with a flat 75% reduction. Fabrication,
-          yield, dies/wafer, packaging, and test stay on the exact same standard manufacturing method,
-          and EDA licenses / IP license are unaffected — those cover tooling and third-party IP unrelated
-          to the cell library.
+          replacing manual layout generation effort. Architecture, RTL Design, Integration, and Other
+          Engineering are unaffected. Fabrication, yield, dies/wafer, packaging, and test stay on the
+          exact same standard manufacturing method.
         </p>
         <div className={styles.heroProject}>
           Analysis: <strong>{inputs.node}</strong> · <strong>{inputs.areaMm2} mm²</strong> ·
@@ -70,7 +66,7 @@ export default function CellLibraryTab() {
             className={`${styles.toggleBtn} ${!isOptimized ? styles.toggleBtnActive : ''}`}
             onClick={() => selectMode('standard')}
           >
-            Standard (Manual)
+            Conventional (Manual)
           </button>
           <button
             className={`${styles.toggleBtn} ${styles.toggleBtnWin} ${isOptimized ? styles.toggleBtnActiveWin : ''}`}
@@ -81,57 +77,56 @@ export default function CellLibraryTab() {
         </div>
       </div>
 
-      {/* Side-by-side */}
+      {/* Side-by-side executive summary */}
       <div className={styles.comparison}>
         <div className={styles.card}>
-          <div className={`${styles.cardLabel} ${styles.baseline}`}>STANDARD</div>
-          <h3 className={styles.cardTitle}>Standard (Manual)</h3>
+          <div className={`${styles.cardLabel} ${styles.baseline}`}>CONVENTIONAL</div>
+          <h3 className={styles.cardTitle}>Conventional (Manual)</h3>
           <Row label="Die area" value={`${m.areaMm2.toFixed(0)} mm²`} />
           <Row label="Dies per 300mm wafer" value={formatCount(m.diesPerWafer)} />
           <Row label="Yield" value={`${(m.yield * 100).toFixed(1)}%`} />
           <Row label="Cost per good die" value={formatMoney(m.costPerGoodDie)} />
-          <Row label="Design + verification cost" value={formatMoney(impact.designCost.before)} />
-          <Row label="Total project cost" value={formatMoney(impact.totalBill.before)} bold />
+          <Row label="Design + verification labor" value={formatMoney(impact.designEffort.laborCost.conventional)} />
+          <Row label="Total project cost (NRE)" value={formatMoney(impact.nre.conventional)} bold />
         </div>
 
         <div className={styles.arrow}>→</div>
 
         <div className={`${styles.card} ${styles.cardWin}`}>
           <div className={`${styles.cardLabel} ${styles.optimized}`}>TITAN TECTON</div>
-          <h3 className={`${styles.cardTitle} ${styles.cardTitleWin}`}>Our Cell Library — Titan Tecton (Optimized) ✨</h3>
+          <h3 className={`${styles.cardTitle} ${styles.cardTitleWin}`}>Titan Tecton (Optimized) ✨</h3>
           <Row label="Die area" value={`${m.areaMm2.toFixed(0)} mm²`} />
           <Row label="Dies per 300mm wafer" value={formatCount(m.diesPerWafer)} />
           <Row label="Yield" value={`${(m.yield * 100).toFixed(1)}%`} />
           <Row label="Cost per good die" value={formatMoney(m.costPerGoodDie)} />
-          <Row label="Design + verification cost" value={formatMoney(impact.designCost.after)} win />
-          <Row label="Total project cost" value={formatMoney(impact.totalBill.after)} bold win />
+          <Row label="Design + verification labor" value={formatMoney(impact.designEffort.laborCost.titan)} win />
+          <Row label="Total project cost (NRE)" value={formatMoney(impact.nre.titan)} bold win />
         </div>
       </div>
       <div className={styles.sameNote}>
         Die area, dies/wafer, yield, and cost per good die are identical on both sides —
-        the Cell Library choice never changes the standard manufacturing method. EDA licenses
-        and IP license are also unaffected on both sides.
+        the Cell Library choice never changes the standard manufacturing method.
       </div>
 
       {/* Mega savings */}
       <div className={styles.savingsMega}>
-        <div className={styles.savingsTop}>DESIGN + VERIFICATION SAVINGS</div>
-        <div className={styles.savingsNumber}>{formatMoney(impact.designCost.savings)}</div>
+        <div className={styles.savingsTop}>TOTAL PROJECT SAVINGS (NRE)</div>
+        <div className={styles.savingsNumber}>{formatMoney(impact.nre.conventional - impact.nre.titan)}</div>
         <div className={styles.savingsContext}>
-          saved on design + verification cost with Titan Tecton — a flat {impact.designCost.savingsPct.toFixed(0)}% reduction
+          saved with Titan Tecton — including its own {formatMoney(impact.titanToolLicenseCost)} license cost, added on top, never netted away
         </div>
         <div className={styles.savingsDetail}>
           <div className={styles.sdItem}>
-            <div className={styles.sdNum}>{impact.designCost.savingsPct.toFixed(0)}%</div>
-            <div className={styles.sdLabel}>DESIGN + VERIF. REDUCTION</div>
+            <div className={styles.sdNum}>{impact.layoutGeneration.speedup.toFixed(0)}×</div>
+            <div className={styles.sdLabel}>LAYOUT GENERATION SPEEDUP</div>
           </div>
           <div className={styles.sdItem}>
-            <div className={styles.sdNum}>{formatMoney(impact.totalBill.savings)}</div>
-            <div className={styles.sdLabel}>TOTAL PROJECT SAVINGS</div>
+            <div className={styles.sdNum}>{formatMoney(impact.designEffort.laborCost.improvement)}</div>
+            <div className={styles.sdLabel}>DESIGN/VERIF. LABOR SAVED</div>
           </div>
           <div className={styles.sdItem}>
-            <div className={styles.sdNum}>{impact.totalBill.savingsPct.toFixed(1)}%</div>
-            <div className={styles.sdLabel}>OF TOTAL PROJECT COST</div>
+            <div className={styles.sdNum}>{formatMoney(impact.eda.cost.improvement)}</div>
+            <div className={styles.sdLabel}>EDA COST SAVED</div>
           </div>
           <div className={styles.sdItem}>
             <div className={styles.sdNum}>0%</div>
@@ -140,9 +135,218 @@ export default function CellLibraryTab() {
         </div>
       </div>
 
+      {/* Activity-Level Engineering Effort */}
+      <div className={styles.panel}>
+        <div className={styles.panelHeader}>⚙️ Activity-Level Engineering Effort</div>
+        <div className={styles.panelBody}>
+          <div className={styles.tableScroll}>
+            <table className={styles.activityTable}>
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>Conv. Team</th>
+                  <th>Conv. Duration</th>
+                  <th>Titan Team</th>
+                  <th>Titan Duration</th>
+                  <th>Speedup</th>
+                </tr>
+              </thead>
+              <tbody>
+                {impact.activityRows.map(row => (
+                  <tr key={row.key}>
+                    <td>
+                      <div className={styles.activityName}>{row.label}</div>
+                      {!row.editable && (
+                        <div className={styles.activitySub}>Computed from the cell library throughput model below ↓</div>
+                      )}
+                    </td>
+                    {row.editable ? (
+                      <>
+                        <td>
+                          <NumInput
+                            path={['titanTecton', 'activities', row.key, 'team']}
+                            value={row.convTeam}
+                          />
+                        </td>
+                        <td>
+                          <NumInput
+                            path={['titanTecton', 'activities', row.key, 'months']}
+                            value={row.convDuration}
+                          />
+                          <span className={styles.unitLabel}>months</span>
+                        </td>
+                        <td className={styles.mirroredCell}>{formatCount(row.titanTeam)}</td>
+                        <td className={styles.mirroredCell}>{row.titanDuration} months</td>
+                      </>
+                    ) : (
+                      <>
+                        <td className={styles.computedCell}>{formatCount(row.convTeam)}</td>
+                        <td className={styles.computedCell}>{formatCount(Math.round(row.convDuration))} hrs</td>
+                        <td className={styles.computedCell}>{formatCount(row.titanTeam)}</td>
+                        <td className={styles.computedCell}>{row.titanDuration.toFixed(1)} hrs</td>
+                      </>
+                    )}
+                    <td>
+                      <span className={`${styles.speedupBadge} ${row.speedup > 1 ? styles.speedupWin : ''}`}>
+                        {row.speedup.toFixed(0)}×
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Layout Generation — Cell Library Throughput Model */}
+      <div className={styles.panel}>
+        <div className={styles.panelHeader}>🚀 Layout Generation — Cell Library Throughput Model</div>
+        <div className={styles.panelBody}>
+          <p className={styles.throughputNote}>
+            Titan Tecton's rate is set by your benchmark (layouts generated ÷ hours taken). Conventional
+            time is derived the same way from an editable per-engineer throughput assumption — not typed
+            in as a fixed duration.
+          </p>
+          <div className={styles.throughputGrid}>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Cell Library &amp; Project Scope</div>
+              <LabeledNum label="Cells in library" path={['titanTecton', 'layoutGeneration', 'cellsInLibrary']} value={lg.cellsInLibrary} />
+              <LabeledNum label="Total layouts needed" path={['titanTecton', 'layoutGeneration', 'totalLayoutsNeeded']} value={lg.totalLayoutsNeeded} />
+            </div>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Titan Tecton Benchmark</div>
+              <LabeledNum label="Layouts generated" path={['titanTecton', 'layoutGeneration', 'titanLayoutsGenerated']} value={lg.titanLayoutsGenerated} />
+              <LabeledNum label="Hours taken" path={['titanTecton', 'layoutGeneration', 'titanHoursTaken']} value={lg.titanHoursTaken} />
+              <LabeledNum label="Engineers supervising" path={['titanTecton', 'layoutGeneration', 'titanEngineers']} value={lg.titanEngineers} />
+              <div className={styles.tCardRate}>Rate: {formatCount(Math.round(impact.layoutGeneration.titan.rate))} layouts/hr</div>
+            </div>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Conventional Throughput</div>
+              <LabeledNum label="Layouts/engineer/day" path={['titanTecton', 'layoutGeneration', 'convLayoutsPerEngineerDay']} value={lg.convLayoutsPerEngineerDay} />
+              <LabeledNum label="Team size" path={['titanTecton', 'layoutGeneration', 'convTeamSize']} value={lg.convTeamSize} />
+              <div className={styles.tCardRate}>Rate: {impact.layoutGeneration.conv.ratePerEngHr.toFixed(2)} layouts/hr/eng</div>
+            </div>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Result</div>
+              <div className={styles.resultRow}>
+                <span>Conventional time</span>
+                <strong>{formatCount(Math.round(impact.layoutGeneration.conv.hours))} hrs</strong>
+              </div>
+              <div className={styles.resultRow}>
+                <span>Titan Tecton time</span>
+                <strong>{impact.layoutGeneration.titan.hours.toFixed(1)} hrs</strong>
+              </div>
+              <div className={styles.resultRow}>
+                <span>Speedup</span>
+                <strong className={styles.speedupWinText}>{impact.layoutGeneration.speedup.toFixed(0)}×</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Engineering & Productivity Impact */}
+      <div className={styles.panel}>
+        <div className={styles.panelHeader}>📋 Engineering &amp; Productivity Impact</div>
+        <div className={styles.panelBody}>
+          <div className={styles.tableScroll}>
+            <table className={styles.impactTable}>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Conventional</th>
+                  <th>Titan Tecton</th>
+                  <th>Improvement</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Design Effort (engineer-months)</td>
+                  <td className={styles.mono}>{Math.round(impact.designEffort.engineerMonths.conventional).toLocaleString()}</td>
+                  <td className={styles.mono}>{impact.designEffort.engineerMonths.titan.toFixed(2)}</td>
+                  <td className={`${styles.mono} ${styles.improveGood}`}>-{Math.round(impact.designEffort.engineerMonths.improvement).toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <td>Design/Verification Time (months)</td>
+                  <td className={styles.mono}>{impact.designEffort.durationMonths.conventional.toFixed(1)}</td>
+                  <td className={styles.mono}>{impact.designEffort.durationMonths.titan.toFixed(2)}</td>
+                  <td className={`${styles.mono} ${styles.improveGood}`}>-{impact.designEffort.durationMonths.improvement.toFixed(1)}</td>
+                </tr>
+                <tr>
+                  <td>Design/Verification Labor Cost</td>
+                  <td className={styles.mono}>{formatMoney(impact.designEffort.laborCost.conventional)}</td>
+                  <td className={styles.mono}>{formatMoney(impact.designEffort.laborCost.titan)}</td>
+                  <td className={`${styles.mono} ${styles.improveGood}`}>{formatMoney(impact.designEffort.laborCost.improvement)}</td>
+                </tr>
+                <tr>
+                  <td>EDA Seats × Months</td>
+                  <td className={styles.mono}>{impact.eda.seatsMonths.conventional}</td>
+                  <td className={styles.mono}>{impact.eda.seatsMonths.titan}</td>
+                  <td className={styles.mono}>—</td>
+                </tr>
+                <tr>
+                  <td>EDA Cost</td>
+                  <td className={styles.mono}>{formatMoney(impact.eda.cost.conventional)}</td>
+                  <td className={styles.mono}>{formatMoney(impact.eda.cost.titan)}</td>
+                  <td className={`${styles.mono} ${styles.improveGood}`}>{formatMoney(impact.eda.cost.improvement)}</td>
+                </tr>
+                <tr>
+                  <td>IP License</td>
+                  <td className={styles.mono}>{formatMoney(impact.ip.conventional)}</td>
+                  <td className={styles.mono}>{formatMoney(impact.ip.titan)}</td>
+                  <td className={styles.mono}>{impact.ip.unchanged ? 'unchanged' : formatMoney(impact.ip.conventional - impact.ip.titan)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Salary, EDA, IP & Titan Tecton Cost Assumptions */}
+      <div className={styles.panel}>
+        <div className={styles.panelHeader}>🏛️ Salary, EDA, IP &amp; Titan Tecton Cost Assumptions</div>
+        <div className={styles.panelBody}>
+          <div className={styles.assumptionsGrid}>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Engineer Salary</div>
+              <LabeledNum label="Loaded $/engineer/yr" path={['titanTecton', 'loadedSalaryPerYear']} value={tt.loadedSalaryPerYear} />
+              <div className={styles.tCardNote}>Drives every labor cost above — set it directly instead of picking a region.</div>
+            </div>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Conventional EDA</div>
+              <LabeledNum label="Seats" path={['titanTecton', 'eda', 'conventional', 'seats']} value={tt.eda.conventional.seats} />
+              <LabeledNum label="Months" path={['titanTecton', 'eda', 'conventional', 'months']} value={tt.eda.conventional.months} />
+              <LabeledNum label="$/seat/yr" path={['titanTecton', 'eda', 'ratePerSeatPerYear']} value={tt.eda.ratePerSeatPerYear} />
+            </div>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Titan Tecton EDA</div>
+              <LabeledNum label="Seats" path={['titanTecton', 'eda', 'titan', 'seats']} value={tt.eda.titan.seats} />
+              <LabeledNum label="Months" path={['titanTecton', 'eda', 'titan', 'months']} value={tt.eda.titan.months} />
+              <LabeledNum label="$/seat/yr" path={['titanTecton', 'eda', 'ratePerSeatPerYear']} value={tt.eda.ratePerSeatPerYear} />
+            </div>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>IP &amp; Contingency</div>
+              <LabeledNum label="IP license $" path={['titanTecton', 'ip', 'licenseAmount']} value={tt.ip.licenseAmount} />
+              <LabeledNum label="Contingency %" path={['titanTecton', 'contingencyPct']} value={tt.contingencyPct} />
+              <CheckboxRow
+                label="Titan Tecton replaces this IP"
+                path={['titanTecton', 'ip', 'titanReplacesIP']}
+                checked={tt.ip.titanReplacesIP}
+              />
+            </div>
+            <div className={styles.tCard}>
+              <div className={styles.tCardTitle}>Titan Tecton Cost</div>
+              <LabeledNum label="License/tool cost $" path={['titanTecton', 'titanToolLicenseCost']} value={tt.titanToolLicenseCost} />
+              <div className={styles.tCardNote}>Added only to the Titan Tecton NRE — not netted away.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Compound chart */}
       <div className={styles.panel}>
-        <div className={styles.panelHeader}>📊 Total Project Cost — Standard vs Titan Tecton, by Volume</div>
+        <div className={styles.panelHeader}>📊 Total Project Cost — Conventional vs Titan Tecton, by Volume</div>
         <div className={styles.panelBody}>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={compoundData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
@@ -161,46 +365,19 @@ export default function CellLibraryTab() {
                 contentStyle={{ fontFamily: 'Consolas', fontSize: 12 }}
               />
               <Legend wrapperStyle={{ fontFamily: 'Consolas', fontSize: 12 }} />
-              <Bar dataKey="Standard (Manual)" fill="#6B6B6B" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="Titan Tecton (Optimized)" fill="#2D8659" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Conventional" fill="#6B6B6B" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Titan Tecton" fill="#2D8659" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-          <div className={styles.chartNote}>
-            The design + verification saving is a fixed, one-time dollar amount ({formatMoney(impact.designCost.savings)}) —
-            it does not scale with volume. As production volume grows, that same dollar saving becomes a
-            smaller slice of a larger total project cost (still {formatMoney(impact.totalBill.savings)} saved every time).
-          </div>
-        </div>
-      </div>
-
-      {/* How it works */}
-      <div className={styles.panel}>
-        <div className={styles.panelHeader}>🔬 How Titan Tecton's Savings Work</div>
-        <div className={styles.panelBody}>
-          {[
-            { title: 'Titan Tecton generates LVS/DRC-clean layouts', desc: 'It replaces manual design effort AND manual verification (LVS/DRC) effort — the two line items the toggle discounts together.' },
-            { title: 'Flat 75% reduction on design + verification', desc: `Combined design + verification cost: ${formatMoney(impact.designCost.before)} → ${formatMoney(impact.designCost.after)} (always exactly 75% off).` },
-            { title: 'Manufacturing stays fixed', desc: `Die area (${m.areaMm2.toFixed(0)} mm²), dies/wafer (${formatCount(m.diesPerWafer)}), yield (${(m.yield * 100).toFixed(1)}%), and cost per good die (${formatMoney(m.costPerGoodDie)}) are identical either way.` },
-            { title: 'EDA licenses and IP license untouched', desc: 'EDA tool licenses cover the broader chip-level flow (synthesis, STA, place & route) and IP license covers third-party functional IP — both unrelated to the cell library, so neither is discounted. Mask, foundry fees, and contingency are also computed exactly as before.' },
-            { title: 'Total project cost drops by the savings amount', desc: `${formatMoney(impact.totalBill.before)} → ${formatMoney(impact.totalBill.after)}, a savings of ${formatMoney(impact.totalBill.savings)} (${impact.totalBill.savingsPct.toFixed(1)}% of total project cost at this volume).` }
-          ].map((step, i) => (
-            <div key={i} className={styles.step}>
-              <div className={styles.stepNum}>{i + 1}</div>
-              <div className={styles.stepContent}>
-                <div className={styles.stepTitle}>{step.title}</div>
-                <div className={styles.stepDesc}>{step.desc}</div>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
 
       {/* CTA */}
       <div className={styles.cta}>
         <div className={styles.ctaText}>
-          <div className={styles.ctaHeadline}>Ready to save {formatMoney(impact.designCost.savings)} on design + verification?</div>
+          <div className={styles.ctaHeadline}>Ready to save {formatMoney(impact.nre.conventional - impact.nre.titan)}?</div>
           <div className={styles.ctaSub}>
-            Titan Tecton is a drop-in replacement for your standard manual design and verification flow.
+            Titan Tecton is a drop-in replacement for your standard manual layout generation flow.
           </div>
         </div>
         <div className={styles.ctaActions}>
@@ -219,5 +396,50 @@ function Row({ label, value, bold, win }) {
       <span className={styles.mLabel}>{label}</span>
       <span className={`${styles.mValue} ${win ? styles.mValueWin : ''}`}>{value}</span>
     </div>
+  );
+}
+
+// Compact number input bound to a nested inputs path — used inside tables.
+function NumInput({ path, value, step }) {
+  const dispatch = useDispatch();
+  return (
+    <input
+      type="number"
+      step={step}
+      className={styles.miniInput}
+      value={value}
+      onChange={(e) => dispatch(setNestedInputField({ path, value: Number(e.target.value) }))}
+    />
+  );
+}
+
+// Label + number input row — used inside assumption cards.
+function LabeledNum({ label, path, value, step }) {
+  const dispatch = useDispatch();
+  return (
+    <div className={styles.tRow}>
+      <span className={styles.tRowLabel}>{label}</span>
+      <input
+        type="number"
+        step={step}
+        className={styles.tRowInput}
+        value={value}
+        onChange={(e) => dispatch(setNestedInputField({ path, value: Number(e.target.value) }))}
+      />
+    </div>
+  );
+}
+
+function CheckboxRow({ label, path, checked }) {
+  const dispatch = useDispatch();
+  return (
+    <label className={styles.checkboxRow}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => dispatch(setNestedInputField({ path, value: e.target.checked }))}
+      />
+      {label}
+    </label>
   );
 }

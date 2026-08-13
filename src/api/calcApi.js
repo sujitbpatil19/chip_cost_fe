@@ -11,16 +11,15 @@ export const calcApi = {
    * Full cost calculation.
    * POST /api/calc
    * body: {
-   *   node, areaMm2, category, volume, teamSize,
-   *   region, designMonths, packageType, sellingPrice,
-   *   cellLibraryMode // 'standard' | 'optimized' (Titan Tecton) — flat 75% design+verification labor reduction
+   *   node, areaMm2, category, volume, packageType, sellingPrice,
+   *   cellLibraryMode, // 'standard' | 'optimized' — which side (Conventional vs Titan Tecton) drives the totals
+   *   titanTecton: { loadedSalaryPerYear, activities, layoutGeneration, eda, ip, contingencyPct, titanToolLicenseCost }
    * }
    * returns: {
    *   outputs: {
-   *     nre, nreBreakdown, diesPerWafer, yield,
-   *     cpgd, cpgdFull, totalCost, costCurve,
-   *     breakEvenVolume, timelineMonths,
-   *     cellLibraryMode, cellLibrary: { designCost: {before,after,savings,savingsPct}, totalBill: {...} }
+   *     nre, nreBreakdown: { mask, designVerifLabor, edaCost, ipLicense, foundryFees, contingency, titanToolLicenseCost },
+   *     diesPerWafer, yield, cpgd, cpgdFull, totalCost, costCurve,
+   *     breakEvenVolume, timelineMonths, cellLibraryMode
    *   },
    *   dataSources: {...}
    * }
@@ -31,21 +30,25 @@ export const calcApi = {
   },
 
   /**
-   * Titan Tecton Impact — Standard (Manual) vs Our Cell Library (Titan
-   * Tecton, Optimized). Manufacturing (die area, dies/wafer, yield, cost
-   * per good die) is identical on both sides — only design + verification
-   * cost (flat 75% reduction, since Titan Tecton generates LVS/DRC-clean
-   * layouts) and the totals derived from it differ. EDA licenses and IP
-   * license are unaffected.
+   * Titan Tecton Impact — Conventional (Manual) vs Titan Tecton (Optimized).
+   * Manufacturing (die area, dies/wafer, yield, cost per good die) is
+   * identical on both sides. Everything else — the activity-level
+   * engineering effort table, the Layout Generation throughput model,
+   * design/verification labor, EDA, IP license, and NRE totals — is
+   * computed independently for each side from the `titanTecton` inputs.
    * POST /api/calc/cell-library-impact
-   * body: { node, areaMm2, category, volume, teamSize, region, designMonths, packageType, sellingPrice, cellLibraryMode }
+   * body: same shape as compute()'s body
    * returns: {
    *   impact: {
    *     mode, manufacturing: { areaMm2, diesPerWafer, yield, costPerGoodDie, cpgdFull },
-   *     designCost: { before, after, savings, savingsPct },
-   *     totalBill: { before, after, savings, savingsPct }
+   *     activityRows: [{ key, label, unit, editable, convTeam, convDuration, titanTeam, titanDuration, speedup }, ...],
+   *     layoutGeneration: { conv: {team,hours,ratePerEngHr}, titan: {team,hours,rate}, speedup },
+   *     designEffort: { engineerMonths, durationMonths, laborCost } (each {conventional,titan,improvement}),
+   *     eda: { seatsMonths: {conventional,titan}, cost: {conventional,titan,improvement} },
+   *     ip: { conventional, titan, unchanged },
+   *     titanToolLicenseCost, contingency: {conventional,titan}, nre: {conventional,titan}
    *   },
-   *   compound: [{ volume, totalBillStandard, totalBillOptimized, savings, savingsPct }, ...]
+   *   compound: [{ volume, totalBillConventional, totalBillTitan, savings, savingsPct }, ...]
    * }
    */
   async cellLibraryImpact(inputs) {

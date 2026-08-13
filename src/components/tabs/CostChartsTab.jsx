@@ -26,12 +26,12 @@ export default function CostChartsTab() {
   const nreBreakdown = results.nreBreakdown || {};
   const pieData = [
     { name: 'Mask set', value: nreBreakdown.mask || 0 },
-    { name: 'Design labor', value: nreBreakdown.designLabor || 0 },
-    { name: 'Verification', value: nreBreakdown.verifLabor || 0 },
+    { name: 'Design + verification', value: nreBreakdown.designVerifLabor || 0 },
     { name: 'IP licensing', value: nreBreakdown.ipLicense || 0 },
     { name: 'EDA tools', value: nreBreakdown.edaCost || 0 },
     { name: 'Foundry fees', value: nreBreakdown.foundryFees || 0 },
-    { name: 'Contingency', value: nreBreakdown.contingency || 0 }
+    { name: 'Contingency', value: nreBreakdown.contingency || 0 },
+    { name: 'Titan Tecton license', value: nreBreakdown.titanToolLicenseCost || 0 }
   ].filter(d => d.value > 0);
 
   const barData = pieData.map(d => ({ name: d.name, cost: d.value }));

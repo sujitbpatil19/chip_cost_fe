@@ -16,14 +16,6 @@ const CATEGORIES = [
   { v: 'rf', l: 'RF / mixed-signal' },
   { v: 'automotive', l: 'Automotive' }
 ];
-const REGIONS = [
-  { v: 'us_sv', l: 'US (Silicon Valley)' },
-  { v: 'us_other', l: 'US (other)' },
-  { v: 'europe', l: 'Europe' },
-  { v: 'india', l: 'India' },
-  { v: 'china', l: 'China' },
-  { v: 'sea', l: 'Southeast Asia' }
-];
 const PACKAGES = [
   { v: 'qfn', l: 'QFN' },
   { v: 'bga', l: 'BGA (standard)' },
@@ -156,41 +148,6 @@ export default function InputsPage() {
             {/* Right column */}
             <div className={styles.column}>
               <div className={styles.section}>
-                <div className={styles.sectionTitle}>Team &amp; Timeline</div>
-
-                <div className={styles.field}>
-                  <label className={styles.label}>Team Size (engineers)</label>
-                  <input
-                    className={styles.input}
-                    type="number"
-                    value={inputs.teamSize}
-                    onChange={(e) => update('teamSize', Number(e.target.value))}
-                  />
-                </div>
-
-                <div className={styles.field}>
-                  <label className={styles.label}>Region</label>
-                  <select
-                    className={styles.select}
-                    value={inputs.region}
-                    onChange={(e) => update('region', e.target.value)}
-                  >
-                    {REGIONS.map(r => <option key={r.v} value={r.v}>{r.l}</option>)}
-                  </select>
-                </div>
-
-                <div className={styles.field}>
-                  <label className={styles.label}>Design Duration (months)</label>
-                  <input
-                    className={styles.input}
-                    type="number"
-                    value={inputs.designMonths}
-                    onChange={(e) => update('designMonths', Number(e.target.value))}
-                  />
-                </div>
-              </div>
-
-              <div className={styles.section}>
                 <div className={styles.sectionTitle}>Cell Library</div>
 
                 <div className={styles.field}>
@@ -205,8 +162,9 @@ export default function InputsPage() {
                   </select>
                   <div className={styles.hint}>
                     {inputs.cellLibraryMode === 'optimized'
-                      ? 'Titan Tecton generates LVS/DRC-clean layouts, applying a flat 75% reduction to design + verification labor combined. EDA licenses, IP license, and manufacturing (fabrication, yield, dies/wafer, packaging, test) stay exactly the same.'
-                      : 'Baseline manual design and verification flow — no discount applied.'}
+                      ? 'Titan Tecton generates LVS/DRC-clean layouts, replacing manual layout generation effort. Manufacturing (fabrication, yield, dies/wafer, packaging, test) stays exactly the same.'
+                      : 'Baseline manual design and verification flow.'}
+                    {' '}Fine-tune team size, throughput assumptions, salary, EDA, and IP costs on the Titan Tecton Impact tab after continuing.
                   </div>
                 </div>
               </div>

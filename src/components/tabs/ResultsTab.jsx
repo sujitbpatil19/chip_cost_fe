@@ -19,18 +19,19 @@ export default function ResultsTab() {
 
   const nreBreakdown = results.nreBreakdown || {};
   const totalNRE = results.nre;
-  const cellLibrary = results.cellLibrary;
   const cellLibraryMode = results.cellLibraryMode || 'standard';
 
   const nreItems = [
-    { label: 'Mask set', value: nreBreakdown.mask, pct: nreBreakdown.mask / totalNRE },
-    { label: 'Design labor', value: nreBreakdown.designLabor, pct: nreBreakdown.designLabor / totalNRE },
-    { label: 'Verification labor', value: nreBreakdown.verifLabor, pct: nreBreakdown.verifLabor / totalNRE },
-    { label: 'IP licensing', value: nreBreakdown.ipLicense, pct: nreBreakdown.ipLicense / totalNRE },
-    { label: 'EDA tools', value: nreBreakdown.edaCost, pct: nreBreakdown.edaCost / totalNRE },
-    { label: 'Foundry fees', value: nreBreakdown.foundryFees, pct: nreBreakdown.foundryFees / totalNRE },
-    { label: 'Contingency', value: nreBreakdown.contingency, pct: nreBreakdown.contingency / totalNRE }
-  ].filter(item => item.value != null);
+    { label: 'Mask set', value: nreBreakdown.mask },
+    { label: 'Design + verification labor', value: nreBreakdown.designVerifLabor },
+    { label: 'IP licensing', value: nreBreakdown.ipLicense },
+    { label: 'EDA tools', value: nreBreakdown.edaCost },
+    { label: 'Foundry fees', value: nreBreakdown.foundryFees },
+    { label: 'Contingency', value: nreBreakdown.contingency },
+    { label: 'Titan Tecton license', value: nreBreakdown.titanToolLicenseCost }
+  ]
+    .filter(item => item.value != null && item.value !== 0)
+    .map(item => ({ ...item, pct: item.value / totalNRE }));
 
   return (
     <div className={styles.container}>
@@ -40,7 +41,7 @@ export default function ResultsTab() {
         <span>Project:</span>
         <strong>{inputs.node}</strong> · <strong>{inputs.areaMm2} mm²</strong> ·
         <strong> {formatCount(inputs.volume)} units</strong> ·
-        <strong> {inputs.teamSize} engineers</strong>
+        <strong> {cellLibraryMode === 'optimized' ? 'Titan Tecton (Optimized)' : 'Conventional (Manual)'}</strong>
       </div>
 
       {/* Summary tiles */}
@@ -73,66 +74,9 @@ export default function ResultsTab() {
         </div>
       </div>
 
-      {/* Titan Tecton (Cell Library) design + verification cost toggle */}
-      {cellLibrary && (
-        <div className={styles.panel}>
-          <div className={styles.panelHeader}>🧩 Titan Tecton — Design &amp; Verification Savings</div>
-          <div className={styles.panelBody}>
-            <div className={styles.cellLibraryActiveLine}>
-              Active selection:{' '}
-              <strong>
-                {cellLibraryMode === 'optimized' ? 'Titan Tecton (Optimized)' : 'Standard (Manual)'}
-              </strong>
-            </div>
-            <div className={styles.cellLibraryGrid}>
-              <div className={styles.clCard}>
-                <div className={styles.clCardLabel}>Design + Verification Cost</div>
-                <div className={styles.clRow}>
-                  <span>Before (Standard)</span>
-                  <span className={styles.mono}>{formatMoney(cellLibrary.designCost.before)}</span>
-                </div>
-                <div className={styles.clRow}>
-                  <span>After (Titan Tecton)</span>
-                  <span className={`${styles.mono} ${styles.clWin}`}>{formatMoney(cellLibrary.designCost.after)}</span>
-                </div>
-                <div className={`${styles.clRow} ${styles.clTotal}`}>
-                  <span>Savings</span>
-                  <span className={`${styles.mono} ${styles.clWin}`}>
-                    {formatMoney(cellLibrary.designCost.savings)} ({cellLibrary.designCost.savingsPct.toFixed(0)}%)
-                  </span>
-                </div>
-              </div>
-              <div className={styles.clCard}>
-                <div className={styles.clCardLabel}>Total Bill</div>
-                <div className={styles.clRow}>
-                  <span>Before (Standard)</span>
-                  <span className={styles.mono}>{formatMoney(cellLibrary.totalBill.before)}</span>
-                </div>
-                <div className={styles.clRow}>
-                  <span>After (Titan Tecton)</span>
-                  <span className={`${styles.mono} ${styles.clWin}`}>{formatMoney(cellLibrary.totalBill.after)}</span>
-                </div>
-                <div className={`${styles.clRow} ${styles.clTotal}`}>
-                  <span>Savings</span>
-                  <span className={`${styles.mono} ${styles.clWin}`}>
-                    {formatMoney(cellLibrary.totalBill.savings)} ({cellLibrary.totalBill.savingsPct.toFixed(1)}%)
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className={styles.clNote}>
-              Titan Tecton generates LVS/DRC-clean layouts, so the flat 75% reduction applies to design
-              labor + verification labor combined. Fabrication, yield-driven manufacturing cost, packaging,
-              and test are unchanged. EDA licenses, IP license, mask, foundry fees, and contingency are also
-              unchanged — those are unrelated to the cell library.
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* NRE breakdown */}
       <div className={styles.panel}>
-        <div className={styles.panelHeader}>💰 NRE Breakdown</div>
+        <div className={styles.panelHeader}>💰 NRE Breakdown — {cellLibraryMode === 'optimized' ? 'Titan Tecton' : 'Conventional'}</div>
         <div className={styles.panelBody}>
           <table className={styles.breakdownTable}>
             <thead>
@@ -166,6 +110,10 @@ export default function ResultsTab() {
               </tr>
             </tfoot>
           </table>
+          <div className={styles.breakdownNote}>
+            See the Titan Tecton Impact tab for the full Conventional vs Titan Tecton breakdown and to
+            adjust team, throughput, salary, EDA, and IP assumptions.
+          </div>
         </div>
       </div>
 

@@ -273,33 +273,174 @@
 
 .panelBody { padding: $sp-5; }
 
-/* Steps */
-.step {
-  display: flex;
-  gap: $sp-4;
-  padding: $sp-3 0;
-  border-bottom: 1px dotted $border;
+/* Tables (shared look for Activity-Level Effort + Engineering Impact) */
+.tableScroll { overflow-x: auto; }
+
+.mono { font-family: $font-mono; }
+
+.activityTable, .impactTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: $fs-sm;
+    border-bottom: 1px dotted $border;
+    vertical-align: middle;
+  }
+
+  th {
+    background: $bg-panel;
+    font-weight: 600;
+    font-size: $fs-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: $text-muted;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
 }
 
-.step:last-child { border-bottom: none; }
+.impactTable td:nth-child(n+2) { font-family: $font-mono; }
 
-.stepNum {
-  background: $navy;
+.improveGood { color: $success; font-weight: 700; }
+
+.activityName { font-weight: 700; color: $navy; }
+.activitySub { font-size: $fs-xs; color: $text-muted; font-style: italic; margin-top: 2px; }
+
+.mirroredCell, .computedCell {
+  font-family: $font-mono;
+  color: $text-muted;
+}
+
+.unitLabel { font-size: $fs-xs; color: $text-muted; margin-left: 6px; }
+
+.speedupBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-family: $font-mono;
+  font-size: $fs-xs;
+  font-weight: 700;
+  background: $bg-panel;
+  color: $text-muted;
+  border: 1px solid $border;
+}
+
+.speedupWin {
+  background: $success;
   color: $white;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-color: $success;
+}
+
+.speedupWinText { color: $success; }
+
+.miniInput {
+  width: 70px;
+  padding: 6px 8px;
+  font-family: $font-mono;
+  font-size: $fs-sm;
+  border: 1px solid $border;
+  background: $white;
+
+  &:focus { outline: none; border-color: $accent; }
+}
+
+/* Throughput model + cost assumptions cards */
+.throughputNote {
+  font-size: $fs-sm;
+  color: $text-muted;
+  font-style: italic;
+  margin-bottom: $sp-4;
+  line-height: 1.5;
+}
+
+.throughputGrid, .assumptionsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $sp-4;
+}
+
+.assumptionsGrid { grid-template-columns: repeat(5, 1fr); }
+
+@media (max-width: 1100px) {
+  .throughputGrid { grid-template-columns: repeat(2, 1fr); }
+  .assumptionsGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.tCard {
+  border: 1px solid $border;
+  padding: $sp-4;
+  background: $bg-panel;
+}
+
+.tCardTitle {
   font-family: $font-mono;
   font-weight: 700;
-  flex-shrink: 0;
+  color: $navy;
+  font-size: $fs-sm;
+  margin-bottom: $sp-3;
+  padding-bottom: $sp-2;
+  border-bottom: 1px solid $border;
 }
 
-.stepContent { font-size: $fs-sm; line-height: 1.5; }
-.stepTitle { font-weight: 700; color: $navy; margin-bottom: 2px; }
-.stepDesc { color: $text-muted; }
+.tCardRate {
+  margin-top: $sp-2;
+  font-family: $font-mono;
+  font-size: $fs-xs;
+  color: $success;
+  font-weight: 700;
+}
+
+.tCardNote {
+  margin-top: $sp-2;
+  font-size: $fs-xs;
+  color: $text-muted;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.tRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $sp-2;
+  padding: 6px 0;
+}
+
+.tRowLabel { font-size: $fs-xs; color: $text-muted; }
+
+.tRowInput {
+  width: 100px;
+  padding: 6px 8px;
+  font-family: $font-mono;
+  font-size: $fs-sm;
+  text-align: right;
+  border: 1px solid $border;
+  background: $white;
+
+  &:focus { outline: none; border-color: $accent; }
+}
+
+.resultRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: $fs-sm;
+
+  strong { font-family: $font-mono; color: $navy; }
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: $sp-3;
+  font-size: $fs-xs;
+  color: $text-muted;
+  cursor: pointer;
+}
 
 /* CTA */
 .cta {

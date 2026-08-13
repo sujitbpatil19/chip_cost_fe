@@ -58,12 +58,38 @@ const defaultInputs = {
   areaMm2: 400,
   category: 'ai',
   volume: 100000,
-  teamSize: 40,
-  region: 'us_sv',
-  designMonths: 24,
   packageType: 'cowos',
   sellingPrice: 500,
-  cellLibraryMode: 'standard' // 'standard' | 'optimized' — flat 75% design-cost reduction toggle
+  cellLibraryMode: 'standard', // 'standard' | 'optimized' — which side (Conventional vs Titan Tecton) drives the headline totals
+  titanTecton: {
+    loadedSalaryPerYear: 375000, // fully-loaded $/engineer/yr — drives every labor cost directly (no region lookup)
+    activities: {
+      architecture: { team: 5, months: 3 },
+      rtlDesign: { team: 15, months: 8 },
+      integration: { team: 4, months: 4 },
+      otherEngineering: { team: 4, months: 4 }
+    },
+    layoutGeneration: {
+      cellsInLibrary: 100, // informational — size of the cell library
+      totalLayoutsNeeded: 500000,
+      titanLayoutsGenerated: 500000,
+      titanHoursTaken: 6,
+      titanEngineers: 2,
+      convLayoutsPerEngineerDay: 10,
+      convTeamSize: 40
+    },
+    eda: {
+      ratePerSeatPerYear: 200000,
+      conventional: { seats: 24, months: 24 },
+      titan: { seats: 2, months: 2 }
+    },
+    ip: {
+      licenseAmount: 500000,
+      titanReplacesIP: false
+    },
+    contingencyPct: 15,
+    titanToolLicenseCost: 500000 // added only to the Titan Tecton NRE, never netted against savings
+  }
 };
 
 const initialState = {
@@ -91,6 +117,15 @@ const projectSlice = createSlice({
     setInputField(state, action) {
       const { key, value } = action.payload;
       state.inputs[key] = value;
+    },
+    // Sets a deeply-nested field, e.g. path: ['titanTecton','activities','architecture','team']
+    setNestedInputField(state, action) {
+      const { path, value } = action.payload;
+      let obj = state.inputs;
+      for (let i = 0; i < path.length - 1; i++) {
+        obj = obj[path[i]];
+      }
+      obj[path[path.length - 1]] = value;
     },
     resetProject(state) {
       state.current = null;
@@ -136,5 +171,5 @@ const projectSlice = createSlice({
   }
 });
 
-export const { setMetaField, setInputField, resetProject, clearError } = projectSlice.actions;
+export const { setMetaField, setInputField, setNestedInputField, resetProject, clearError } = projectSlice.actions;
 export default projectSlice.reducer;
