@@ -38,7 +38,7 @@ export const projectApi = {
   /**
    * Update project inputs.
    * PUT /api/projects/:id/inputs
-   * body: { node, areaMm2, category, volume, teamSize, region, designMonths, packageType, sellingPrice, aiAreaFactor }
+   * body: { node, areaMm2, category, volume, teamSize, region, designMonths, packageType, sellingPrice, cellLibraryMode }
    */
   async updateInputs(id, inputs) {
     const res = await apiClient.put(`/projects/${id}/inputs`, inputs);

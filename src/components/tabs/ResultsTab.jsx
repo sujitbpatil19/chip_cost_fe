@@ -19,6 +19,8 @@ export default function ResultsTab() {
 
   const nreBreakdown = results.nreBreakdown || {};
   const totalNRE = results.nre;
+  const cellLibrary = results.cellLibrary;
+  const cellLibraryMode = results.cellLibraryMode || 'standard';
 
   const nreItems = [
     { label: 'Mask set', value: nreBreakdown.mask, pct: nreBreakdown.mask / totalNRE },
@@ -70,6 +72,63 @@ export default function ResultsTab() {
           </div>
         </div>
       </div>
+
+      {/* Titan Tecton (Cell Library) design + verification cost toggle */}
+      {cellLibrary && (
+        <div className={styles.panel}>
+          <div className={styles.panelHeader}>🧩 Titan Tecton — Design &amp; Verification Savings</div>
+          <div className={styles.panelBody}>
+            <div className={styles.cellLibraryActiveLine}>
+              Active selection:{' '}
+              <strong>
+                {cellLibraryMode === 'optimized' ? 'Titan Tecton (Optimized)' : 'Standard (Manual)'}
+              </strong>
+            </div>
+            <div className={styles.cellLibraryGrid}>
+              <div className={styles.clCard}>
+                <div className={styles.clCardLabel}>Design + Verification Cost</div>
+                <div className={styles.clRow}>
+                  <span>Before (Standard)</span>
+                  <span className={styles.mono}>{formatMoney(cellLibrary.designCost.before)}</span>
+                </div>
+                <div className={styles.clRow}>
+                  <span>After (Titan Tecton)</span>
+                  <span className={`${styles.mono} ${styles.clWin}`}>{formatMoney(cellLibrary.designCost.after)}</span>
+                </div>
+                <div className={`${styles.clRow} ${styles.clTotal}`}>
+                  <span>Savings</span>
+                  <span className={`${styles.mono} ${styles.clWin}`}>
+                    {formatMoney(cellLibrary.designCost.savings)} ({cellLibrary.designCost.savingsPct.toFixed(0)}%)
+                  </span>
+                </div>
+              </div>
+              <div className={styles.clCard}>
+                <div className={styles.clCardLabel}>Total Bill</div>
+                <div className={styles.clRow}>
+                  <span>Before (Standard)</span>
+                  <span className={styles.mono}>{formatMoney(cellLibrary.totalBill.before)}</span>
+                </div>
+                <div className={styles.clRow}>
+                  <span>After (Titan Tecton)</span>
+                  <span className={`${styles.mono} ${styles.clWin}`}>{formatMoney(cellLibrary.totalBill.after)}</span>
+                </div>
+                <div className={`${styles.clRow} ${styles.clTotal}`}>
+                  <span>Savings</span>
+                  <span className={`${styles.mono} ${styles.clWin}`}>
+                    {formatMoney(cellLibrary.totalBill.savings)} ({cellLibrary.totalBill.savingsPct.toFixed(1)}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className={styles.clNote}>
+              Titan Tecton generates LVS/DRC-clean layouts, so the flat 75% reduction applies to design
+              labor + verification labor combined. Fabrication, yield-driven manufacturing cost, packaging,
+              and test are unchanged. EDA licenses, IP license, mask, foundry fees, and contingency are also
+              unchanged — those are unrelated to the cell library.
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* NRE breakdown */}
       <div className={styles.panel}>

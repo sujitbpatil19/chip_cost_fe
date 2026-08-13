@@ -143,3 +143,59 @@
   font-weight: 700;
   color: $navy;
 }
+
+.cellLibraryActiveLine {
+  font-size: $fs-sm;
+  color: $text-muted;
+  margin-bottom: $sp-4;
+
+  strong { color: $navy; }
+}
+
+.cellLibraryGrid {
+  display: flex;
+  gap: $sp-4;
+}
+
+.clCard {
+  flex: 1;
+  background: $bg-panel;
+  border: 1px solid $border;
+  padding: $sp-4 $sp-5;
+}
+
+.clCardLabel {
+  font-size: $fs-xs;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin-bottom: $sp-3;
+}
+
+.clRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: $fs-sm;
+  border-bottom: 1px dotted $border;
+}
+
+.clRow:last-child { border-bottom: none; }
+
+.clTotal {
+  margin-top: $sp-2;
+  padding-top: $sp-3;
+  border-top: 2px solid $navy;
+  border-bottom: none;
+  font-weight: 700;
+}
+
+.clWin { color: $success; }
+
+.clNote {
+  margin-top: $sp-4;
+  font-size: $fs-xs;
+  color: $text-muted;
+  font-style: italic;
+}

@@ -187,54 +187,69 @@
 .sdNum { font-size: $fs-xl; font-weight: 700; }
 .sdLabel { font-size: $fs-xs; opacity: 0.85; letter-spacing: 1px; margin-top: 4px; }
 
-/* Slider */
-.sliderCard {
+/* Toggle */
+.toggleCard {
   background: $white;
   border: 1px solid $border;
   padding: $sp-5 $sp-6;
-}
-
-.sliderHeader {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: $sp-4;
+  gap: $sp-5;
 }
 
-.sliderTitle {
+.toggleLabel {
   font-family: $font-mono;
-  font-size: $fs-lg;
+  font-size: $fs-md;
   font-weight: 700;
   color: $navy;
+  white-space: nowrap;
 }
 
-.sliderSub { font-size: $fs-xs; color: $text-muted; margin-top: 2px; }
-
-.sliderValue {
-  font-family: $font-mono;
-  font-size: $fs-xl;
-  font-weight: 700;
-  color: $success;
-}
-
-.slider {
-  width: 100%;
-  height: 8px;
-  cursor: pointer;
-  accent-color: $success;
-}
-
-.sliderLabels {
+.toggleButtons {
   display: flex;
-  justify-content: space-between;
+  gap: $sp-3;
+  flex: 1;
+}
+
+.toggleBtn {
+  flex: 1;
+  padding: 12px 16px;
   font-family: $font-mono;
+  font-size: $fs-sm;
+  font-weight: 700;
+  cursor: pointer;
+  background: $bg-panel;
+  border: 2px solid $border;
+  color: $text-muted;
+  transition: all 150ms ease;
+
+  &:hover { border-color: $text-muted; }
+}
+
+.toggleBtnActive {
+  background: $navy;
+  border-color: $navy;
+  color: $white;
+}
+
+.toggleBtnWin:hover { border-color: $success; }
+
+.toggleBtnActiveWin {
+  background: $success;
+  border-color: $success;
+  color: $white;
+}
+
+.sameNote {
+  text-align: center;
   font-size: $fs-xs;
   color: $text-muted;
-  margin-top: 4px;
+  font-style: italic;
+  padding: 0 $sp-6;
 }
 
-.sliderNote {
-  margin-top: $sp-3;
+.chartNote {
+  margin-top: $sp-4;
   font-size: $fs-sm;
   color: $text-muted;
   font-style: italic;

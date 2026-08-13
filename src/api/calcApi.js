@@ -12,13 +12,15 @@ export const calcApi = {
    * POST /api/calc
    * body: {
    *   node, areaMm2, category, volume, teamSize,
-   *   region, designMonths, packageType, sellingPrice
+   *   region, designMonths, packageType, sellingPrice,
+   *   cellLibraryMode // 'standard' | 'optimized' (Titan Tecton) — flat 75% design+verification labor reduction
    * }
    * returns: {
    *   outputs: {
    *     nre, nreBreakdown, diesPerWafer, yield,
    *     cpgd, cpgdFull, totalCost, costCurve,
-   *     breakEvenVolume, timelineMonths
+   *     breakEvenVolume, timelineMonths,
+   *     cellLibraryMode, cellLibrary: { designCost: {before,after,savings,savingsPct}, totalBill: {...} }
    *   },
    *   dataSources: {...}
    * }
@@ -29,15 +31,25 @@ export const calcApi = {
   },
 
   /**
-   * Cell Library Impact — strategic comparison.
+   * Titan Tecton Impact — Standard (Manual) vs Our Cell Library (Titan
+   * Tecton, Optimized). Manufacturing (die area, dies/wafer, yield, cost
+   * per good die) is identical on both sides — only design + verification
+   * cost (flat 75% reduction, since Titan Tecton generates LVS/DRC-clean
+   * layouts) and the totals derived from it differ. EDA licenses and IP
+   * license are unaffected.
    * POST /api/calc/cell-library-impact
-   * body: { areaMm2, node, volume, aiAreaFactor }
-   * returns: { impact: {...}, compound: [...] }
+   * body: { node, areaMm2, category, volume, teamSize, region, designMonths, packageType, sellingPrice, cellLibraryMode }
+   * returns: {
+   *   impact: {
+   *     mode, manufacturing: { areaMm2, diesPerWafer, yield, costPerGoodDie, cpgdFull },
+   *     designCost: { before, after, savings, savingsPct },
+   *     totalBill: { before, after, savings, savingsPct }
+   *   },
+   *   compound: [{ volume, totalBillStandard, totalBillOptimized, savings, savingsPct }, ...]
+   * }
    */
-  async cellLibraryImpact({ areaMm2, node, volume, aiAreaFactor }) {
-    const res = await apiClient.post('/calc/cell-library-impact', {
-      areaMm2, node, volume, aiAreaFactor
-    });
+  async cellLibraryImpact(inputs) {
+    const res = await apiClient.post('/calc/cell-library-impact', inputs);
     return res.data;
   },
 

@@ -2,7 +2,7 @@
 
 import { useSelector, useDispatch } from 'react-redux';
 import { useEffect } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { setInputField } from '@/store/projectSlice';
 import { calculateCellLibraryImpact } from '@/store/resultsSlice';
 import { formatMoney, formatCount } from '@/lib/format';
@@ -13,30 +13,34 @@ export default function CellLibraryTab() {
   const inputs = useSelector(s => s.project.inputs);
   const cellImpact = useSelector(s => s.results.cellLibraryImpact);
 
-  // Recompute when inputs change
+  // Recompute whenever any input that feeds the calc changes
   useEffect(() => {
-    dispatch(calculateCellLibraryImpact({
-      areaMm2: inputs.areaMm2,
-      node: inputs.node,
-      volume: inputs.volume,
-      aiAreaFactor: inputs.aiAreaFactor
-    }));
-  }, [inputs.areaMm2, inputs.node, inputs.volume, inputs.aiAreaFactor, dispatch]);
+    dispatch(calculateCellLibraryImpact(inputs));
+  }, [
+    inputs.node, inputs.areaMm2, inputs.category, inputs.volume, inputs.teamSize,
+    inputs.region, inputs.designMonths, inputs.packageType, inputs.sellingPrice,
+    inputs.cellLibraryMode, dispatch
+  ]);
 
   if (!cellImpact) {
     return <div className={styles.empty}>Computing impact...</div>;
   }
 
   const { impact, compound } = cellImpact;
-  const b = impact.baseline;
-  const o = impact.optimized;
+  const m = impact.manufacturing;
+  const isOptimized = impact.mode === 'optimized';
 
   const compoundData = (compound || []).map(pt => ({
     volume: pt.volume,
-    label: pt.volume >= 1e6 ? `${pt.volume/1e6}M` : `${pt.volume/1e3}K`,
-    savings: pt.savings,
-    isCurrent: pt.volume === inputs.volume
+    label: pt.volume >= 1e6 ? `${pt.volume / 1e6}M` : `${pt.volume / 1e3}K`,
+    'Standard (Manual)': pt.totalBillStandard,
+    'Titan Tecton (Optimized)': pt.totalBillOptimized,
+    savingsPct: pt.savingsPct
   }));
+
+  function selectMode(mode) {
+    dispatch(setInputField({ key: 'cellLibraryMode', value: mode }));
+  }
 
   return (
     <div className={styles.container}>
@@ -44,10 +48,13 @@ export default function CellLibraryTab() {
       {/* Hero */}
       <div className={styles.hero}>
         <div className={styles.heroBadge}>STRATEGIC ANALYSIS</div>
-        <h2 className={styles.heroTitle}>Cell Library Choice = Millions in Savings</h2>
+        <h2 className={styles.heroTitle}>Titan Tecton = Design &amp; Verification Savings</h2>
         <p className={styles.heroSub}>
-          Cell library quality changes die area → dies per wafer → yield → cost per die.
-          Small area reductions compound into large dollar savings.
+          Titan Tecton, our cell library product, generates layouts that are already LVS/DRC-clean —
+          replacing manual design AND verification effort with a flat 75% reduction. Fabrication,
+          yield, dies/wafer, packaging, and test stay on the exact same standard manufacturing method,
+          and EDA licenses / IP license are unaffected — those cover tooling and third-party IP unrelated
+          to the cell library.
         </p>
         <div className={styles.heroProject}>
           Analysis: <strong>{inputs.node}</strong> · <strong>{inputs.areaMm2} mm²</strong> ·
@@ -55,96 +62,89 @@ export default function CellLibraryTab() {
         </div>
       </div>
 
+      {/* Toggle */}
+      <div className={styles.toggleCard}>
+        <div className={styles.toggleLabel}>Cell Library</div>
+        <div className={styles.toggleButtons}>
+          <button
+            className={`${styles.toggleBtn} ${!isOptimized ? styles.toggleBtnActive : ''}`}
+            onClick={() => selectMode('standard')}
+          >
+            Standard (Manual)
+          </button>
+          <button
+            className={`${styles.toggleBtn} ${styles.toggleBtnWin} ${isOptimized ? styles.toggleBtnActiveWin : ''}`}
+            onClick={() => selectMode('optimized')}
+          >
+            Titan Tecton (Optimized)
+          </button>
+        </div>
+      </div>
+
       {/* Side-by-side */}
       <div className={styles.comparison}>
         <div className={styles.card}>
-          <div className={`${styles.cardLabel} ${styles.baseline}`}>BASELINE</div>
-          <h3 className={styles.cardTitle}>Standard Commercial Library</h3>
-          <Row label="Cell area factor" value="1.00 (baseline)" />
-          <Row label="Die area" value={`${b.areaMm2.toFixed(0)} mm²`} />
-          <Row label="Dies per 300mm wafer" value={formatCount(b.diesPerWafer)} />
-          <Row label="Yield" value={`${(b.yield * 100).toFixed(1)}%`} />
-          <Row label="Cost per good die" value={formatMoney(b.costPerGoodDie)} />
-          <Row label="Total production" value={formatMoney(b.totalProductionCost)} bold />
+          <div className={`${styles.cardLabel} ${styles.baseline}`}>STANDARD</div>
+          <h3 className={styles.cardTitle}>Standard (Manual)</h3>
+          <Row label="Die area" value={`${m.areaMm2.toFixed(0)} mm²`} />
+          <Row label="Dies per 300mm wafer" value={formatCount(m.diesPerWafer)} />
+          <Row label="Yield" value={`${(m.yield * 100).toFixed(1)}%`} />
+          <Row label="Cost per good die" value={formatMoney(m.costPerGoodDie)} />
+          <Row label="Design + verification cost" value={formatMoney(impact.designCost.before)} />
+          <Row label="Total project cost" value={formatMoney(impact.totalBill.before)} bold />
         </div>
 
         <div className={styles.arrow}>→</div>
 
         <div className={`${styles.card} ${styles.cardWin}`}>
-          <div className={`${styles.cardLabel} ${styles.optimized}`}>AI-OPTIMIZED</div>
-          <h3 className={`${styles.cardTitle} ${styles.cardTitleWin}`}>AI-Optimized Cell Library ✨</h3>
-          <Row label="Cell area factor" value={`${inputs.aiAreaFactor.toFixed(2)} (−${((1-inputs.aiAreaFactor)*100).toFixed(0)}%)`} win />
-          <Row label="Die area" value={`${o.areaMm2.toFixed(0)} mm²`} win />
-          <Row label="Dies per 300mm wafer" value={formatCount(o.diesPerWafer)} win />
-          <Row label="Yield" value={`${(o.yield * 100).toFixed(1)}%`} win />
-          <Row label="Cost per good die" value={formatMoney(o.costPerGoodDie)} win />
-          <Row label="Total production" value={formatMoney(o.totalProductionCost)} bold win />
+          <div className={`${styles.cardLabel} ${styles.optimized}`}>TITAN TECTON</div>
+          <h3 className={`${styles.cardTitle} ${styles.cardTitleWin}`}>Our Cell Library — Titan Tecton (Optimized) ✨</h3>
+          <Row label="Die area" value={`${m.areaMm2.toFixed(0)} mm²`} />
+          <Row label="Dies per 300mm wafer" value={formatCount(m.diesPerWafer)} />
+          <Row label="Yield" value={`${(m.yield * 100).toFixed(1)}%`} />
+          <Row label="Cost per good die" value={formatMoney(m.costPerGoodDie)} />
+          <Row label="Design + verification cost" value={formatMoney(impact.designCost.after)} win />
+          <Row label="Total project cost" value={formatMoney(impact.totalBill.after)} bold win />
         </div>
+      </div>
+      <div className={styles.sameNote}>
+        Die area, dies/wafer, yield, and cost per good die are identical on both sides —
+        the Cell Library choice never changes the standard manufacturing method. EDA licenses
+        and IP license are also unaffected on both sides.
       </div>
 
       {/* Mega savings */}
       <div className={styles.savingsMega}>
-        <div className={styles.savingsTop}>TOTAL PROJECT SAVINGS</div>
-        <div className={styles.savingsNumber}>{formatMoney(impact.totalSavings)}</div>
+        <div className={styles.savingsTop}>DESIGN + VERIFICATION SAVINGS</div>
+        <div className={styles.savingsNumber}>{formatMoney(impact.designCost.savings)}</div>
         <div className={styles.savingsContext}>
-          saved with AI-Optimized cell libraries over your production run
+          saved on design + verification cost with Titan Tecton — a flat {impact.designCost.savingsPct.toFixed(0)}% reduction
         </div>
         <div className={styles.savingsDetail}>
           <div className={styles.sdItem}>
-            <div className={styles.sdNum}>{formatMoney(impact.savingsPerDie)}</div>
-            <div className={styles.sdLabel}>SAVED PER DIE</div>
+            <div className={styles.sdNum}>{impact.designCost.savingsPct.toFixed(0)}%</div>
+            <div className={styles.sdLabel}>DESIGN + VERIF. REDUCTION</div>
           </div>
           <div className={styles.sdItem}>
-            <div className={styles.sdNum}>{impact.savingsPct.toFixed(0)}%</div>
-            <div className={styles.sdLabel}>COST REDUCTION</div>
+            <div className={styles.sdNum}>{formatMoney(impact.totalBill.savings)}</div>
+            <div className={styles.sdLabel}>TOTAL PROJECT SAVINGS</div>
           </div>
           <div className={styles.sdItem}>
-            <div className={styles.sdNum}>+{o.diesPerWafer - b.diesPerWafer}</div>
-            <div className={styles.sdLabel}>DIES PER WAFER</div>
+            <div className={styles.sdNum}>{impact.totalBill.savingsPct.toFixed(1)}%</div>
+            <div className={styles.sdLabel}>OF TOTAL PROJECT COST</div>
           </div>
           <div className={styles.sdItem}>
-            <div className={styles.sdNum}>+{((o.yield - b.yield) * 100).toFixed(1)}%</div>
-            <div className={styles.sdLabel}>YIELD IMPROVEMENT</div>
+            <div className={styles.sdNum}>0%</div>
+            <div className={styles.sdLabel}>CHANGE TO YIELD / DIES-PER-WAFER</div>
           </div>
-        </div>
-      </div>
-
-      {/* Slider */}
-      <div className={styles.sliderCard}>
-        <div className={styles.sliderHeader}>
-          <div>
-            <div className={styles.sliderTitle}>Test Your Own Assumption</div>
-            <div className={styles.sliderSub}>Drag to change AI cell library area reduction</div>
-          </div>
-          <div className={styles.sliderValue}>
-            −{((1 - inputs.aiAreaFactor) * 100).toFixed(0)}% area
-          </div>
-        </div>
-        <input
-          type="range"
-          min="0.80"
-          max="0.95"
-          step="0.01"
-          value={inputs.aiAreaFactor}
-          onChange={(e) => dispatch(setInputField({ key: 'aiAreaFactor', value: Number(e.target.value) }))}
-          className={styles.slider}
-        />
-        <div className={styles.sliderLabels}>
-          <span>−20% (aggressive)</span>
-          <span>−15%</span>
-          <span>−10%</span>
-          <span>−5% (conservative)</span>
-        </div>
-        <div className={styles.sliderNote}>
-          Published DTCO papers show 8–15% area reduction is typical.
         </div>
       </div>
 
       {/* Compound chart */}
       <div className={styles.panel}>
-        <div className={styles.panelHeader}>📊 Savings Compound With Volume</div>
+        <div className={styles.panelHeader}>📊 Total Project Cost — Standard vs Titan Tecton, by Volume</div>
         <div className={styles.panelBody}>
-          <ResponsiveContainer width="100%" height={280}>
+          <ResponsiveContainer width="100%" height={300}>
             <BarChart data={compoundData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E5DA" />
               <XAxis
@@ -154,32 +154,35 @@ export default function CellLibraryTab() {
               />
               <YAxis
                 tick={{ fontSize: 12, fontFamily: 'Consolas' }}
-                tickFormatter={(v) => v >= 1e6 ? `$${(v/1e6).toFixed(0)}M` : `$${(v/1e3).toFixed(0)}K`}
+                tickFormatter={(v) => v >= 1e6 ? `$${(v / 1e6).toFixed(0)}M` : `$${(v / 1e3).toFixed(0)}K`}
               />
               <Tooltip
-                formatter={(v) => [formatMoney(v), 'Savings']}
+                formatter={(v) => [formatMoney(v), '']}
                 contentStyle={{ fontFamily: 'Consolas', fontSize: 12 }}
               />
-              <Bar dataKey="savings" radius={[6, 6, 0, 0]}>
-                {compoundData.map((entry, i) => (
-                  <Cell key={i} fill={entry.isCurrent ? '#1F3A5F' : '#2D8659'} />
-                ))}
-              </Bar>
+              <Legend wrapperStyle={{ fontFamily: 'Consolas', fontSize: 12 }} />
+              <Bar dataKey="Standard (Manual)" fill="#6B6B6B" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Titan Tecton (Optimized)" fill="#2D8659" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          <div className={styles.chartNote}>
+            The design + verification saving is a fixed, one-time dollar amount ({formatMoney(impact.designCost.savings)}) —
+            it does not scale with volume. As production volume grows, that same dollar saving becomes a
+            smaller slice of a larger total project cost (still {formatMoney(impact.totalBill.savings)} saved every time).
+          </div>
         </div>
       </div>
 
       {/* How it works */}
       <div className={styles.panel}>
-        <div className={styles.panelHeader}>🔬 How the Compounding Effect Works</div>
+        <div className={styles.panelHeader}>🔬 How Titan Tecton's Savings Work</div>
         <div className={styles.panelBody}>
           {[
-            { title: 'Smaller cells → smaller die', desc: `${((1-inputs.aiAreaFactor)*100).toFixed(0)}% cell reduction shrinks die from ${inputs.areaMm2} mm² to ${o.areaMm2.toFixed(0)} mm².` },
-            { title: 'More dies per wafer', desc: `Smaller die geometry: ${b.diesPerWafer} → ${o.diesPerWafer} dies per wafer.` },
-            { title: 'Higher yield', desc: `Smaller die area improves yield from ${(b.yield*100).toFixed(1)}% to ${(o.yield*100).toFixed(1)}% (Poisson model).` },
-            { title: 'Lower cost per die', desc: `Combined effect: ${formatMoney(b.costPerGoodDie)} → ${formatMoney(o.costPerGoodDie)}.` },
-            { title: 'Multiplied by volume', desc: `${formatMoney(impact.savingsPerDie)}/die × ${formatCount(inputs.volume)} units = ${formatMoney(impact.totalSavings)} total.` }
+            { title: 'Titan Tecton generates LVS/DRC-clean layouts', desc: 'It replaces manual design effort AND manual verification (LVS/DRC) effort — the two line items the toggle discounts together.' },
+            { title: 'Flat 75% reduction on design + verification', desc: `Combined design + verification cost: ${formatMoney(impact.designCost.before)} → ${formatMoney(impact.designCost.after)} (always exactly 75% off).` },
+            { title: 'Manufacturing stays fixed', desc: `Die area (${m.areaMm2.toFixed(0)} mm²), dies/wafer (${formatCount(m.diesPerWafer)}), yield (${(m.yield * 100).toFixed(1)}%), and cost per good die (${formatMoney(m.costPerGoodDie)}) are identical either way.` },
+            { title: 'EDA licenses and IP license untouched', desc: 'EDA tool licenses cover the broader chip-level flow (synthesis, STA, place & route) and IP license covers third-party functional IP — both unrelated to the cell library, so neither is discounted. Mask, foundry fees, and contingency are also computed exactly as before.' },
+            { title: 'Total project cost drops by the savings amount', desc: `${formatMoney(impact.totalBill.before)} → ${formatMoney(impact.totalBill.after)}, a savings of ${formatMoney(impact.totalBill.savings)} (${impact.totalBill.savingsPct.toFixed(1)}% of total project cost at this volume).` }
           ].map((step, i) => (
             <div key={i} className={styles.step}>
               <div className={styles.stepNum}>{i + 1}</div>
@@ -195,9 +198,9 @@ export default function CellLibraryTab() {
       {/* CTA */}
       <div className={styles.cta}>
         <div className={styles.ctaText}>
-          <div className={styles.ctaHeadline}>Ready to save {formatMoney(impact.totalSavings)}?</div>
+          <div className={styles.ctaHeadline}>Ready to save {formatMoney(impact.designCost.savings)} on design + verification?</div>
           <div className={styles.ctaSub}>
-            Our AI-optimized cell libraries are custom-built for your target node.
+            Titan Tecton is a drop-in replacement for your standard manual design and verification flow.
           </div>
         </div>
         <div className={styles.ctaActions}>

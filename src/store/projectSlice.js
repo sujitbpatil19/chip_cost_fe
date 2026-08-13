@@ -63,7 +63,7 @@ const defaultInputs = {
   designMonths: 24,
   packageType: 'cowos',
   sellingPrice: 500,
-  aiAreaFactor: 0.88
+  cellLibraryMode: 'standard' // 'standard' | 'optimized' — flat 75% design-cost reduction toggle
 };
 
 const initialState = {

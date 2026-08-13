@@ -37,7 +37,7 @@ export default function OutputPage() {
   const tabs = [
     { id: 'results', label: 'Results', icon: '📊' },
     { id: 'costCharts', label: 'Cost Charts', icon: '📈' },
-    { id: 'cellLibrary', label: 'Cell Library Impact', icon: '🎯', highlight: true }
+    { id: 'cellLibrary', label: 'Titan Tecton Impact', icon: '🎯', highlight: true }
   ];
 
   return (

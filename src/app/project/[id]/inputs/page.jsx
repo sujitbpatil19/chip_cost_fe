@@ -194,18 +194,19 @@ export default function InputsPage() {
                 <div className={styles.sectionTitle}>Cell Library</div>
 
                 <div className={styles.field}>
-                  <label className={styles.label}>AI Area Factor (0.85 – 0.95)</label>
-                  <input
-                    className={styles.input}
-                    type="number"
-                    step="0.01"
-                    min="0.7"
-                    max="1.0"
-                    value={inputs.aiAreaFactor}
-                    onChange={(e) => update('aiAreaFactor', Number(e.target.value))}
-                  />
+                  <label className={styles.label}>Library Type</label>
+                  <select
+                    className={styles.select}
+                    value={inputs.cellLibraryMode}
+                    onChange={(e) => update('cellLibraryMode', e.target.value)}
+                  >
+                    <option value="standard">Standard (Manual)</option>
+                    <option value="optimized">Our Cell Library — Titan Tecton (Optimized)</option>
+                  </select>
                   <div className={styles.hint}>
-                    How much smaller AI-optimized cells are vs baseline. 0.88 = 12% smaller.
+                    {inputs.cellLibraryMode === 'optimized'
+                      ? 'Titan Tecton generates LVS/DRC-clean layouts, applying a flat 75% reduction to design + verification labor combined. EDA licenses, IP license, and manufacturing (fabrication, yield, dies/wafer, packaging, test) stay exactly the same.'
+                      : 'Baseline manual design and verification flow — no discount applied.'}
                   </div>
                 </div>
               </div>
