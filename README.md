@@ -80,7 +80,7 @@ src/
 ├── components/
 │   ├── AppShell.jsx              # Header + main + chat wrapper
 │   ├── Header.jsx                # Top bar with profile dropdown
-│   ├── ChatPanel.jsx             # AI Copilot (collapsible)
+│   ├── ChatPanel.jsx    p         # AI Copilot (collapsible)
 │   ├── Modal.jsx                 # Reusable modal
 │   ├── ProjectModals.jsx         # View/Edit/Settings modals
 │   └── tabs/

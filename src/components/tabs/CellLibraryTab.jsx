@@ -87,7 +87,7 @@ export default function CellLibraryTab() {
           <Row label="Yield" value={`${(m.yield * 100).toFixed(1)}%`} />
           <Row label="Cost per good die" value={formatMoney(m.costPerGoodDie)} />
           <Row label="Design + verification labor" value={formatMoney(impact.designEffort.laborCost.conventional)} />
-          <Row label="Total project cost (NRE)" value={formatMoney(impact.nre.conventional)} bold />
+          <Row label="Total NRE" value={formatMoney(impact.nre.conventional)} bold />
         </div>
 
         <div className={styles.arrow}>→</div>
@@ -100,12 +100,14 @@ export default function CellLibraryTab() {
           <Row label="Yield" value={`${(m.yield * 100).toFixed(1)}%`} />
           <Row label="Cost per good die" value={formatMoney(m.costPerGoodDie)} />
           <Row label="Design + verification labor" value={formatMoney(impact.designEffort.laborCost.titan)} win />
-          <Row label="Total project cost (NRE)" value={formatMoney(impact.nre.titan)} bold win />
+          <Row label="Total NRE" value={formatMoney(impact.nre.titan)} bold win />
         </div>
       </div>
       <div className={styles.sameNote}>
         Die area, dies/wafer, yield, and cost per good die are identical on both sides —
-        the Cell Library choice never changes the standard manufacturing method.
+        the Cell Library choice never changes the standard manufacturing method. NRE above does
+        not include manufacturing the {formatCount(inputs.volume)}-unit volume — see the Results tab
+        for the full total project cost (NRE + volume × cost per die) on whichever side is selected.
       </div>
 
       {/* Mega savings */}

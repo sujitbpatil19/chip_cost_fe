@@ -119,7 +119,10 @@ export default function InputsPage() {
                   </select>
                 </div>
               </div>
+            </div>
 
+            {/* Right column */}
+            <div className={styles.column}>
               <div className={styles.section}>
                 <div className={styles.sectionTitle}>Business Parameters</div>
 
@@ -144,29 +147,27 @@ export default function InputsPage() {
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Right column */}
-            <div className={styles.column}>
-              <div className={styles.section}>
-                <div className={styles.sectionTitle}>Cell Library</div>
+          {/* Cell Library — full width, below the Chip Specifications / Business Parameters row */}
+          <div className={`${styles.section} ${styles.cellLibrarySection}`}>
+            <div className={styles.sectionTitle}>Cell Library</div>
 
-                <div className={styles.field}>
-                  <label className={styles.label}>Library Type</label>
-                  <select
-                    className={styles.select}
-                    value={inputs.cellLibraryMode}
-                    onChange={(e) => update('cellLibraryMode', e.target.value)}
-                  >
-                    <option value="standard">Standard (Manual)</option>
-                    <option value="optimized">Our Cell Library — Titan Tecton (Optimized)</option>
-                  </select>
-                  <div className={styles.hint}>
-                    {inputs.cellLibraryMode === 'optimized'
-                      ? 'Titan Tecton generates LVS/DRC-clean layouts, replacing manual layout generation effort. Manufacturing (fabrication, yield, dies/wafer, packaging, test) stays exactly the same.'
-                      : 'Baseline manual design and verification flow.'}
-                    {' '}Fine-tune team size, throughput assumptions, salary, EDA, and IP costs on the Titan Tecton Impact tab after continuing.
-                  </div>
-                </div>
+            <div className={styles.field}>
+              <label className={styles.label}>Library Type</label>
+              <select
+                className={styles.select}
+                value={inputs.cellLibraryMode}
+                onChange={(e) => update('cellLibraryMode', e.target.value)}
+              >
+                <option value="standard">Standard (Manual)</option>
+                <option value="optimized">Genchips-Titan Tecton</option>
+              </select>
+              <div className={styles.hint}>
+                {inputs.cellLibraryMode === 'optimized'
+                  ? 'Titan Tecton generates LVS/DRC-clean layouts, replacing manual layout generation effort. Manufacturing (fabrication, yield, dies/wafer, packaging, test) stays exactly the same.'
+                  : 'Baseline manual design and verification flow.'}
+                {' '}Fine-tune team size, throughput assumptions, salary, EDA, and IP costs on the Titan Tecton Impact tab after continuing.
               </div>
             </div>
           </div>
