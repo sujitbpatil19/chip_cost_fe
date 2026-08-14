@@ -113,7 +113,10 @@ export default function CellLibraryTab() {
         <div className={styles.savingsTop}>TOTAL PROJECT SAVINGS (NRE)</div>
         <div className={styles.savingsNumber}>{formatMoney(impact.nre.conventional - impact.nre.titan)}</div>
         <div className={styles.savingsContext}>
-          saved with Titan Tecton — including its own {formatMoney(impact.titanToolLicenseCost)} license cost, added on top, never netted away
+          saved with Titan Tecton — including {formatMoney(impact.titanToolLicenseCost.total)}
+          {impact.titanToolLicenseCost.licenses > 1
+            ? ` for ${impact.titanToolLicenseCost.licenses} licenses (${formatMoney(impact.titanToolLicenseCost.perLicense)} each)`
+            : ' for 1 license'}, added on top, never netted away
         </div>
         <div className={styles.savingsDetail}>
           <div className={styles.sdItem}>
@@ -215,11 +218,15 @@ export default function CellLibraryTab() {
               <LabeledNum label="Total layouts needed" path={['titanTecton', 'layoutGeneration', 'totalLayoutsNeeded']} value={lg.totalLayoutsNeeded} />
             </div>
             <div className={styles.tCard}>
-              <div className={styles.tCardTitle}>Titan Tecton Benchmark</div>
+              <div className={styles.tCardTitle}>Titan Tecton Benchmark (per license)</div>
               <LabeledNum label="Layouts generated" path={['titanTecton', 'layoutGeneration', 'titanLayoutsGenerated']} value={lg.titanLayoutsGenerated} />
               <LabeledNum label="Hours taken" path={['titanTecton', 'layoutGeneration', 'titanHoursTaken']} value={lg.titanHoursTaken} />
               <LabeledNum label="Engineers supervising" path={['titanTecton', 'layoutGeneration', 'titanEngineers']} value={lg.titanEngineers} />
-              <div className={styles.tCardRate}>Rate: {formatCount(Math.round(impact.layoutGeneration.titan.rate))} layouts/hr</div>
+              <LabeledNum label="Licenses purchased" path={['titanTecton', 'layoutGeneration', 'licenses']} value={lg.licenses} />
+              <div className={styles.tCardRate}>
+                {formatCount(Math.round(impact.layoutGeneration.titan.perLicenseRate))} layouts/hr/license
+                {lg.licenses > 1 && <> &times; {lg.licenses} &rarr; <strong>{formatCount(Math.round(impact.layoutGeneration.titan.rate))} layouts/hr combined</strong></>}
+              </div>
             </div>
             <div className={styles.tCard}>
               <div className={styles.tCardTitle}>Conventional Throughput</div>
@@ -337,8 +344,14 @@ export default function CellLibraryTab() {
             </div>
             <div className={styles.tCard}>
               <div className={styles.tCardTitle}>Titan Tecton Cost</div>
-              <LabeledNum label="License/tool cost $" path={['titanTecton', 'titanToolLicenseCost']} value={tt.titanToolLicenseCost} />
-              <div className={styles.tCardNote}>Added only to the Titan Tecton NRE — not netted away.</div>
+              <LabeledNum label="License/tool cost $ (per license)" path={['titanTecton', 'titanToolLicenseCost']} value={tt.titanToolLicenseCost} />
+              <LabeledNum label="Licenses purchased" path={['titanTecton', 'layoutGeneration', 'licenses']} value={lg.licenses} />
+              <div className={styles.tCardRate}>Total: {formatMoney(impact.titanToolLicenseCost.total)}</div>
+              <div className={styles.tCardNote}>
+                Buying more licenses runs the job in parallel and compresses schedule — it doesn't add labor cost,
+                since supervising effort scales with licenses the same way duration shrinks. Added only to the
+                Titan Tecton NRE — not netted away.
+              </div>
             </div>
           </div>
         </div>
